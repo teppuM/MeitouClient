@@ -71,7 +71,9 @@ public sealed partial class AiSystem
     internal float SleepDanger(World world, Blackboard board, int slot, CharacterCold me)
     {
         if (_aggro?.SensesOf(slot) is { } senses && (senses.Enemies > 0 || senses.Threats.Count > 0)) return 2;
-        if (AlarmOf(world, slot, TaskType.InvestigateAlarms, board) is not null) return 1.5f;
+        // Engine: the squad's town, as before alarms went to the town the raiser stands in; which town the original's finder gets here is Unknown.
+        var town = board.Town >= 0 ? Population.CampaignTown.OfSite(board.Town) : Population.CampaignTown.None;
+        if (AlarmOf(world, slot, TaskType.InvestigateAlarms, town) is not null) return 1.5f;
         if (board.OwnHome is { } home && world.Sight.BuildingOf(slot) == home.Key && StrangerKnown(world, slot, heard: true)) return 1;
         if (!DecisionSystem.Decides(me) || me.Ai?.Squad is not { } squad) return 0;
 
