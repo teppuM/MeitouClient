@@ -565,6 +565,7 @@ internal static class SavedCharacters
         cold.LastingId = world.LastingIds.ForSaved(sc);
 
         ReadState(world, sc, cold, ref hot, data, context, bounties);
+        CorpseSave.Read(sc.GameState, cold, medical, context.Clock, world.TickSeconds);
 
         // The body: the saved stats and medical state go to the body systems, the rest of the assembly (inventory, fighter) is made as for a new
         // character.
@@ -825,7 +826,7 @@ internal static class SavedCharacters
         foreach (var (m, p) in built)
         {
             // A member dead in the save lies where it fell, as the original makes the whole list of a platoon (FUN_1404ff410 writes the dead with
-            // it); its 12 hours start on its first update.
+            // it); its 12 hours go on from its saved death (CorpseSave), or start on its first update when the save holds none.
             bool corpse = p.Medical is { Dead: true };
             var at = m.Position ?? p.Source.Position;
 
