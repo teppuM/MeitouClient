@@ -281,7 +281,7 @@ public sealed partial class PopulationSystem
         {
             if (p.Origin < 0 || p.Origin >= resident.Length || p.Wild || p.Guest) continue;
 
-            if (p.Pinned)
+            if (p.Pinned || p.Resident)
             {
                 if (p.Stored is { HomeBuilding: null }) continue;
 
@@ -356,7 +356,7 @@ public sealed partial class PopulationSystem
     /// SQUAD_TEMPLATE <c>regenerates</c> (<c>Platoon::declareDead</c>, <b>Verified</b>): a squad of it whose last member dies is not declared dead
     /// while its town is not <c>ded</c>; it is made afresh on its next activation.
     /// </summary>
-    bool Regenerates(Platoon p) => p.Pinned && TownAlive(p.Origin) && _data.Db.Find(p.TemplateId)?.GetBool("regenerates") == true;
+    bool Regenerates(Platoon p) => (p.Pinned || p.Resident) && TownAlive(p.Origin) && _data.Db.Find(p.TemplateId)?.GetBool("regenerates") == true;
 
     /// <summary>
     /// Whether a squad of <paramref name="templateId"/> of a living town is made again (its template's <c>regenerates</c>).
@@ -476,7 +476,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     int PoolOf(Platoon p)
     {
-        if (p.Saved is not { } saved) return (p.Pinned || p.SlaveCreated) && !RoamingMilitary(p.TemplateId) ? 1 : 2;
+        if (p.Saved is not { } saved) return (p.Pinned || p.SlaveCreated || p.Resident) && !RoamingMilitary(p.TemplateId) ? 1 : 2;
 
         int sqt = saved.Source.Record.Ints.GetValueOrDefault("sqt", 2);
         return sqt >= 2 ? 2 : 1;

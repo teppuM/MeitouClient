@@ -882,10 +882,39 @@ public sealed partial class PopulationSystem : IStateHashed
     readonly List<(int Squad, int Home)> _draftBuffer = [];
 
     /// <summary>
-    /// The platoons the start being gathered made for homeless squads, not yet linked or registered (<see cref="EnlistDrafted"/>). Cleared by each
-    /// <see cref="Gather"/> and by a cancelled start.
+    /// The squads the start being gathered drafted that leave their sector or town only once it goes (<see cref="EnlistDrafted"/>); a cancelled
+    /// start gives them back as they were (<see cref="CancelDrafted"/>). Cleared by each <see cref="Gather"/>.
     /// </summary>
-    readonly List<Platoon> _drafting = [];
+    readonly List<Draft> _drafting = [];
+
+    /// <summary>
+    /// The town squads <see cref="DraftTownSquads"/> found in a town's loaded squads, by squad id (reused).
+    /// </summary>
+    readonly List<int> _townBuffer = [];
+
+    /// <summary>
+    /// What a drafted squad is until its start goes.
+    /// </summary>
+    enum DraftKind
+    {
+        /// <summary>
+        /// A loaded homeless squad of a sector, its platoon made but not registered.
+        /// </summary>
+        Homeless,
+        /// <summary>
+        /// A loaded squad of its town's own with no platoon, its platoon made but not registered.
+        /// </summary>
+        TownSquad,
+        /// <summary>
+        /// A town's own platoon, registered and still pinned.
+        /// </summary>
+        TownPlatoon
+    }
+
+    /// <summary>
+    /// A squad drafted while its start is gathered: its platoon and what it was.
+    /// </summary>
+    readonly record struct Draft(Platoon Platoon, DraftKind Kind);
 
     /// <summary>
     /// What <see cref="Start"/> did with a campaign.
@@ -932,7 +961,7 @@ public sealed partial class PopulationSystem : IStateHashed
         {
             if (inst.Enemy == player && player >= 0)
                 world.Post(Loc.Tr("Assault to {1} canceled due to faction weakness", Shown(c)));
-            _drafting.Clear();
+            CancelDrafted(inst);
             Disband(world, inst);
             Log($"{_data.Factions[m.Faction].Name}: {c.Name} against {NameOf(world, target)} canceled ({inst.Men} of {inst.Required} men)");
             return StartResult.Weak;
@@ -1008,6 +1037,9 @@ public sealed partial class PopulationSystem : IStateHashed
             }
 
             DraftHomeless(world, inst, town.Index, town.Index);
+            if (inst.Men > inst.Required) return;
+
+            DraftTownSquads(world, m.Faction, c, inst, town.Index);
             if (inst.Men > inst.Required) return;
 
             if (total <= 0) continue;
@@ -1096,10 +1128,65 @@ public sealed partial class PopulationSystem : IStateHashed
             if (squadHome != home || inst.Men > inst.Required) continue;
 
             var p = DraftedPlatoon(world, world.Squads.Find(id)!, origin);
-            _drafting.Add(p);
+            _drafting.Add(new Draft(p, DraftKind.Homeless));
             Join(world, inst, p, leads: false);
         }
     }
+
+    /// <summary>
+    /// A town's own squads made since the load (residents, bar squads, its slaves; the original's <c>forces</c> map holds every platoon made this
+    /// session, <c>FUN_1409c44b0</c>), drafted in step 3 after its roaming platoons: its loaded squads of no platoon (squad id order), then its
+    /// pinned platoons that are not a save's (platoon id order), each of the faction and passing <see cref="FreeTownSquad"/>, until the men exceed
+    /// the need. They leave their town only once the start goes (<see cref="EnlistDrafted"/>).
+    /// </summary>
+    void DraftTownSquads(World world, int faction, CampaignData c, CampaignInstance inst, int town)
+    {
+        _townBuffer.Clear();
+        if (_states[town].Status == SiteStatus.Loaded)
+        {
+            foreach (int id in _states[town].Squads)
+                if (world.Squads.Find(id) is { PlatoonId: < 0 } squad && squad.Faction == faction && FreeTownSquad(world, squad, c)) _townBuffer.Add(id);
+        }
+
+        _townBuffer.Sort();
+        foreach (int id in _townBuffer)
+        {
+            if (inst.Men > inst.Required) return;
+
+            var squad = world.Squads.Find(id)!;
+            var at = PlatoonPosition(world, squad, new Vector2(squad.Position.X, squad.Position.Z));
+            var p = LoadedPlatoon(world, squad, town, at, squad.Ai?.Current?.Id, null);
+            _drafting.Add(new Draft(p, DraftKind.TownSquad));
+            Join(world, inst, p, leads: false);
+        }
+
+        foreach (var p in world.Platoons.All.ToList())
+        {
+            if (inst.Men > inst.Required) return;
+            if (!FreeTownPlatoon(world, p, town, faction, c)) continue;
+
+            _drafting.Add(new Draft(p, DraftKind.TownPlatoon));
+            Join(world, inst, p, leads: false);
+        }
+    }
+
+    /// <summary>
+    /// A loaded town squad of no platoon a campaign may take: someone alive, intact (<see cref="SquadIntact"/>), of a <c>squads to use</c> template
+    /// when the list is set (none otherwise: with an empty list any of the town's squads may go, as the original's).
+    /// </summary>
+    bool FreeTownSquad(World world, Squad squad, CampaignData c) =>
+        (c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == squad.TemplateId))
+        && squad.Members.Any(m => Living(world, m)) && SquadIntact(world, squad);
+
+    /// <summary>
+    /// A town's own platoon a campaign may take: pinned, of <paramref name="town"/> and the faction, made this session (not a save's), in no
+    /// campaign, not being made, not split off, intact, of a <c>squads to use</c> template when the list is set.
+    /// </summary>
+    bool FreeTownPlatoon(World world, Platoon p, int town, int faction, CampaignData c) =>
+        p.Pinned && p.Saved is null && p.Origin == town && p.Faction == faction && p.Campaign is null && !p.Guest
+        && p.State != PlatoonState.Activating && !p.Regenerate && !SplitOff(p)
+        && (c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == p.TemplateId))
+        && Intact(world, p);
 
     /// <summary>
     /// A homeless squad a campaign may take: of the faction, no platoon of its own (a save's wild platoon is not drafted, engine choice), not a slave
@@ -1128,22 +1215,69 @@ public sealed partial class PopulationSystem : IStateHashed
     }
 
     /// <summary>
-    /// A started campaign's drafted homeless squads (<see cref="DraftHomeless"/>) leave their sectors (they no longer count there, patrol, or go when
-    /// the sector unloads) and are linked to their platoons, which are registered.
+    /// A started campaign's drafted squads leave where they were: a homeless squad its sector (it no longer counts there, patrols, or goes when the
+    /// sector unloads), a town's own squad its town (<see cref="LeaveTown"/>); each unregistered platoon is linked and registered.
     /// </summary>
     void EnlistDrafted(World world)
     {
-        foreach (var p in _drafting)
+        foreach (var (p, kind) in _drafting)
         {
+            if (kind == DraftKind.TownPlatoon)
+            {
+                LeaveTown(world, p);
+                continue;
+            }
+
             if (world.Squads.Find(p.SquadId) is not { } squad) continue;
 
-            ForgetSquad(squad.Id);
-            _outsideSince.Remove(squad.Id);
-            _homelessPatrols.Remove(squad.Id);
-            _homelessHomes.Remove(squad.Id);
-            squad.PatrolPoint = null;
+            if (kind == DraftKind.Homeless) LeaveSector(squad);
+            else _states[p.Origin].Squads.Remove(squad.Id);
+
             squad.PlatoonId = p.Id;
             world.Platoons.Add(p);
+            if (kind == DraftKind.TownSquad) LeaveTown(world, p);
+        }
+
+        _drafting.Clear();
+    }
+
+    /// <summary>
+    /// A drafted homeless squad leaves its sector: no longer counted there, patrolling, or dropped when the sector unloads.
+    /// </summary>
+    void LeaveSector(Squad squad)
+    {
+        ForgetSquad(squad.Id);
+        _outsideSince.Remove(squad.Id);
+        _homelessPatrols.Remove(squad.Id);
+        _homelessHomes.Remove(squad.Id);
+        squad.PatrolPoint = null;
+    }
+
+    /// <summary>
+    /// A drafted town squad stops being its town's own (Meitou's pinning: it no longer comes and goes with its town) and travels as a roaming
+    /// platoon, still a <see cref="Platoon.Resident"/> of its town and persistent, as the original's resident platoon is.
+    /// </summary>
+    static void LeaveTown(World world, Platoon p)
+    {
+        p.Stored?.Unpin();
+        if (world.Squads.Find(p.SquadId) is { } squad) squad.Pinned = false;
+
+        p.Resident = true;
+        p.Persistent = true;
+    }
+
+    /// <summary>
+    /// A cancelled start leaves its drafted squads as they were: the unregistered platoons are dropped (the start is discarded with them) and a town's
+    /// own platoon taken is out of the campaign again.
+    /// </summary>
+    void CancelDrafted(CampaignInstance inst)
+    {
+        foreach (var (p, kind) in _drafting)
+        {
+            if (kind != DraftKind.TownPlatoon) continue;
+
+            p.Campaign = null;
+            inst.Platoons.Remove(p.Id);
         }
 
         _drafting.Clear();
@@ -1201,8 +1335,8 @@ public sealed partial class PopulationSystem : IStateHashed
         if (inst.Leader < 0) return null;
         if (world.Platoons.Find(inst.Leader) is { } registered) return registered;
 
-        foreach (var p in _drafting)
-            if (p.Id == inst.Leader) return p;
+        foreach (var d in _drafting)
+            if (d.Platoon.Id == inst.Leader) return d.Platoon;
         return null;
     }
 
@@ -1213,7 +1347,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     bool Free(World world, Platoon p, int faction, CampaignData? c) =>
         p.Campaign is null && !p.Pinned && !p.Wild && p.Origin >= 0 && p.Faction == faction
-        && !SplitOff(p)
+        && !SplitOff(p) && (p.Saved is null || !p.Resident)
         && p.State != PlatoonState.Activating && !p.Regenerate
         && (c is null || c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == p.TemplateId))
         && Intact(world, p);
