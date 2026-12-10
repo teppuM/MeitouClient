@@ -1969,7 +1969,7 @@ public static partial class SaveCapture
                     ? mission
                     : roamer?.Target ?? -1,
                 slaveCreated: roamer?.SlaveCreated ?? squad.SlaveCreated,
-                canRegenerate: roamer?.CanRegenerate ?? !squad.SlaveCreated);
+                canRegenerate: roamer?.CanRegenerate ?? !squad.SlaveCreated, resident: roamer?.Resident == true);
 
             // Moved out of a house the player bought with no other home: not persistent, as the original's purchase leaves it (WriteMovedOut).
             if (squad.MovedOut && squad.HomeBuilding is null) written.Record.Bools["persistent"] = false;
@@ -2003,7 +2003,7 @@ public static partial class SaveCapture
                 _written[p.Id] = WritePlatoon(
                     p.Origin, p.Faction, p.TemplateId, p.Money, !stored.Pinned, stored.HomeBuilding, p.Package ?? stored.Package, members, stored.Shop,
                     Ground(_world, p.Position), ai: stored.Ai, memory: stored.Memory, imprisoned: p.Imprisoned, dead: p.Dead, intact: p.IntactFlag,
-                    into: into, missionTown: p.Target, slaveCreated: p.SlaveCreated, canRegenerate: p.CanRegenerate);
+                    into: into, missionTown: p.Target, slaveCreated: p.SlaveCreated, canRegenerate: p.CanRegenerate, resident: p.Resident);
                 if (p.Persistent) _written[p.Id].Record.Bools["persistent"] = true;   // a split-off prisoner's platoon
                 NoteSlaves(_written[p.Id].Record, stored.SquadId);
                 WriteBaseTown(_written[p.Id].Record, p);
@@ -2056,7 +2056,7 @@ public static partial class SaveCapture
         SavePlatoon WritePlatoon(int town, int factionIndex, string templateId, long money, bool roaming, TownBuilding? homeBuilding, string? package,
             List<FreshMember> members, Trading.Shop? shop, Vector3 at = default,
             AiSave? ai = null, SquadMemoryData? memory = null, bool imprisoned = false, bool dead = false, bool intact = true, SavePlatoon? into = null,
-            int missionTown = -1, bool slaveCreated = false, bool canRegenerate = true)
+            int missionTown = -1, bool slaveCreated = false, bool canRegenerate = true, bool resident = false)
         {
             var faction = _data.Factions[factionIndex];
             var lead = members.FirstOrDefault(m => m.Leader);
@@ -2066,7 +2066,7 @@ public static partial class SaveCapture
             var platoon = PlatoonRecord(faction, templateId, money, members.Count, lead.Position, into);
             var record = platoon.Record;
 
-            if (into is null) SetTown(record, town, templateId, roaming, homeBuilding, package, slaveCreated, canRegenerate);
+            if (into is null) SetTown(record, town, templateId, roaming && !resident, homeBuilding, package, slaveCreated, canRegenerate);
             else if (homeBuilding is not null) NameResidents(record, homeBuilding, templateId);
 
             record.Bools["imprisoned"] = imprisoned;

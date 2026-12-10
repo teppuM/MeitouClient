@@ -198,6 +198,23 @@ public sealed class Platoon
     /// </summary>
     public bool Persistent { get; set; }
     /// <summary>
+    /// A town's resident or bar squad a campaign drafted: it travels as a roaming platoon but keeps its squad type 1, so it counts in its town's
+    /// resident pool and keeps the town from being wiped out (the original's join and campaign end change no platoon's squad type, home or
+    /// persistence, <c>FUN_1409c4720</c>, <c>FUN_1409d2660</c>). Saved as <c>sqt</c> 1 with <see cref="Saving.SaveCapture.RoamsKey"/>, which a
+    /// load reads back.
+    /// </summary>
+    public bool Resident
+    {
+        get => _resident || Saved?.Source.Record is { } record && record.Ints.GetValueOrDefault("sqt", 2) == 1
+            && record.Bools.GetValueOrDefault(Saving.SaveCapture.RoamsKey);
+        set => _resident = value;
+    }
+
+    /// <summary>
+    /// <see cref="Resident"/> as set this session.
+    /// </summary>
+    bool _resident;
+    /// <summary>
     /// The platoon this one's member was split from at unload (the original's separated-squad hand, platoon <c>+0xb8</c>, saved as
     /// <c>separated</c>; <c>FUN_14079c1c0</c>, <b>Verified</b>): its free members go back to it once it is near; -1 for none or for one read from
     /// a save's record.
@@ -346,9 +363,19 @@ public sealed class StoredSquad
     /// </summary>
     public int SquadId { get; set; } = -1;
     /// <summary>
-    /// A town's own squad (else a roaming one, which travels).
+    /// A town's own squad (else a roaming one, which travels). Cleared when a campaign drafts it (<see cref="Unpin"/>).
     /// </summary>
-    public bool Pinned { get; init; } = true;
+    public bool Pinned { get => _pinned; init => _pinned = value; }
+
+    /// <summary>
+    /// <see cref="Pinned"/>'s value.
+    /// </summary>
+    bool _pinned = true;
+
+    /// <summary>
+    /// The squad stops being its town's own: a campaign drafted it (<see cref="Platoon.Resident"/>).
+    /// </summary>
+    internal void Unpin() => _pinned = false;
     /// <summary>
     /// The squad's home building (null: none).
     /// </summary>
