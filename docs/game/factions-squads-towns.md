@@ -1073,8 +1073,10 @@ ends the same way, so the new squads it made stay.
 Meitou: step 2 takes the loaded sectors' homeless squads with no home town (`HomeOf`; homed at the campaign's home, engine stand-in) and step 3
 the town's free roaming platoons (platoon id order), then its loaded homeless squads (squad id order; a squad's home is worked out once, at
 its first patrol or draft); each joins only once the start goes
-(`EnlistDrafted`), and released while loaded is a homeless squad of its sector again. Not drafted: a town's own squads and a save's homeless
-platoons. `DraftNewSquad`, `NewSquad`: a walkable point within 700 of the town's centre, or of the leader platoon (engine stand-in).
+(`EnlistDrafted`), and released while loaded is a homeless squad of its sector again. Step 3 then takes the town's own squads made this
+session (`DraftTownSquads`: its loaded squads of no platoon by squad id, then its pinned platoons that are not a save's by platoon id; none running
+a shop): each travels as a roaming platoon but stays a persistent resident of its town (`Platoon.Resident`: pool 1, the wipe check,
+regeneration, its home), saved as `sqt` 1 with `meitou drafted resident` and `meitou roams`. Not drafted: a save's homeless platoons. `DraftNewSquad`, `NewSquad`: a walkable point within 700 of the town's centre, or of the leader platoon (engine stand-in).
 
 Too few: "Assault to {1} canceled due to faction weakness" (when the target is the player's), nothing else. Success: "{1} on the way to
 {2}" (not hostile) or "Warning: {1} moving towards {2}", last start = now, and each `trigger player ally` campaign (needs a `faction

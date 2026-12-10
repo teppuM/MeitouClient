@@ -348,6 +348,12 @@ public static partial class SaveCapture
     public const string RoamsKey = "meitou roams";
 
     /// <summary>
+    /// The PLATOON key marking a town's resident or bar squad a campaign drafted (<see cref="Platoon.Resident"/>, a bool, only when set): it roams
+    /// (<see cref="RoamsKey"/>) but stays in its town's resident pool (<c>sqt</c> 1), persistent, with its home.
+    /// </summary>
+    public const string ResidentKey = "meitou drafted resident";
+
+    /// <summary>
     /// What a capture collects for the squads' memories: the handle every character written got, and the platoon records to put each squad's memory
     /// on once all are written.
     /// </summary>
@@ -2076,6 +2082,8 @@ public static partial class SaveCapture
             if (package is not null) record.Strings["currentPackage"] = package;
             if (roaming) record.Bools[RoamsKey] = true;
             else record.Bools.Remove(RoamsKey);
+            if (resident) record.Bools[ResidentKey] = true;
+            else record.Bools.Remove(ResidentKey);
             if (missionTown >= 0 && missionTown != town && missionTown < _data.Sites.Count)
                 record.Strings[MissionTownKey] = _data.Sites[missionTown].Town.Id;
             else record.Strings.Remove(MissionTownKey);
