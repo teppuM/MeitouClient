@@ -912,9 +912,9 @@ public sealed partial class PopulationSystem : IStateHashed
     }
 
     /// <summary>
-    /// A squad drafted while its start is gathered: its platoon and what it was.
+    /// A squad drafted while its start is gathered: its platoon, what it was, and the wait and patrol point the join clears (given back on a cancel).
     /// </summary>
-    readonly record struct Draft(Platoon Platoon, DraftKind Kind);
+    readonly record struct Draft(Platoon Platoon, DraftKind Kind, float WaitLeft, Vector2? Point);
 
     /// <summary>
     /// What <see cref="Start"/> did with a campaign.
@@ -1128,7 +1128,7 @@ public sealed partial class PopulationSystem : IStateHashed
             if (squadHome != home || inst.Men > inst.Required) continue;
 
             var p = DraftedPlatoon(world, world.Squads.Find(id)!, origin);
-            _drafting.Add(new Draft(p, DraftKind.Homeless));
+            _drafting.Add(new Draft(p, DraftKind.Homeless, p.WaitLeft, p.Point));
             Join(world, inst, p, leads: false);
         }
     }
@@ -1145,7 +1145,7 @@ public sealed partial class PopulationSystem : IStateHashed
         if (_states[town].Status == SiteStatus.Loaded)
         {
             foreach (int id in _states[town].Squads)
-                if (world.Squads.Find(id) is { PlatoonId: < 0 } squad && squad.Faction == faction && FreeTownSquad(world, squad, c)) _townBuffer.Add(id);
+                if (world.Squads.Find(id) is { } squad && FreeTownSquad(world, squad, faction, c)) _townBuffer.Add(id);
         }
 
         _townBuffer.Sort();
@@ -1154,9 +1154,9 @@ public sealed partial class PopulationSystem : IStateHashed
             if (inst.Men > inst.Required) return;
 
             var squad = world.Squads.Find(id)!;
-            var at = PlatoonPosition(world, squad, new Vector2(squad.Position.X, squad.Position.Z));
-            var p = LoadedPlatoon(world, squad, town, at, squad.Ai?.Current?.Id, null);
-            _drafting.Add(new Draft(p, DraftKind.TownSquad));
+            var p = DraftedPlatoon(world, squad, town);
+            p.Stored = TownStore(squad);
+            _drafting.Add(new Draft(p, DraftKind.TownSquad, p.WaitLeft, p.Point));
             Join(world, inst, p, leads: false);
         }
 
@@ -1165,28 +1165,26 @@ public sealed partial class PopulationSystem : IStateHashed
             if (inst.Men > inst.Required) return;
             if (!FreeTownPlatoon(world, p, town, faction, c)) continue;
 
-            _drafting.Add(new Draft(p, DraftKind.TownPlatoon));
+            _drafting.Add(new Draft(p, DraftKind.TownPlatoon, p.WaitLeft, p.Point));
             Join(world, inst, p, leads: false);
         }
     }
 
     /// <summary>
-    /// A loaded town squad of no platoon a campaign may take: someone alive, intact (<see cref="SquadIntact"/>), of a <c>squads to use</c> template
-    /// when the list is set (none otherwise: with an empty list any of the town's squads may go, as the original's).
+    /// A loaded town squad of no platoon a campaign may take: of the faction, <see cref="Usable"/> (with an empty <c>squads to use</c> any of the
+    /// town's squads may go, as the original's), and running no shop (prototype choice: what the original's drafted trader does with its shop is
+    /// not worked out).
     /// </summary>
-    bool FreeTownSquad(World world, Squad squad, CampaignData c) =>
-        (c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == squad.TemplateId))
-        && squad.Members.Any(m => Living(world, m)) && SquadIntact(world, squad);
+    bool FreeTownSquad(World world, Squad squad, int faction, CampaignData c) =>
+        squad.PlatoonId < 0 && squad.Faction == faction && squad.Shop is null && Usable(world, squad, c);
 
     /// <summary>
     /// A town's own platoon a campaign may take: pinned, of <paramref name="town"/> and the faction, made this session (not a save's), in no
-    /// campaign, not being made, not split off, intact, of a <c>squads to use</c> template when the list is set.
+    /// campaign, running no shop (as <see cref="FreeTownSquad"/>), not being made, not split off, intact, of a fitting template (<see cref="Fits"/>).
     /// </summary>
     bool FreeTownPlatoon(World world, Platoon p, int town, int faction, CampaignData c) =>
-        p.Pinned && p.Saved is null && p.Origin == town && p.Faction == faction && p.Campaign is null && !p.Guest
-        && p.State != PlatoonState.Activating && !p.Regenerate && !SplitOff(p)
-        && (c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == p.TemplateId))
-        && Intact(world, p);
+        p.Pinned && p.Saved is null && p.Origin == town && p.Faction == faction && p.Campaign is null && !p.Guest && p.Stored?.Shop is null
+        && p.State != PlatoonState.Activating && !p.Regenerate && !SplitOff(p) && Fits(c, p.TemplateId) && Intact(world, p);
 
     /// <summary>
     /// A homeless squad a campaign may take: of the faction, no platoon of its own (a save's wild platoon is not drafted, engine choice), not a slave
@@ -1194,9 +1192,20 @@ public sealed partial class PopulationSystem : IStateHashed
     /// original has none).
     /// </summary>
     bool FreeHomeless(World world, Squad squad, int faction, CampaignData c) =>
-        squad.Faction == faction && squad.PlatoonId < 0 && !squad.Wild && !squad.SlaveCreated
-        && (c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == squad.TemplateId))
-        && squad.Members.Any(m => Living(world, m)) && SquadIntact(world, squad);
+        squad.Faction == faction && squad.PlatoonId < 0 && !squad.Wild && !squad.SlaveCreated && Usable(world, squad, c);
+
+    /// <summary>
+    /// The draft's test of a loaded squad of no platoon (a homeless or a town's own; <c>FUN_1409c5040</c>): its template fits
+    /// (<see cref="Fits"/>), someone is alive, and it is intact (<see cref="SquadIntact"/>).
+    /// </summary>
+    bool Usable(World world, Squad squad, CampaignData c) =>
+        Fits(c, squad.TemplateId) && squad.Members.Any(m => Living(world, m)) && SquadIntact(world, squad);
+
+    /// <summary>
+    /// The one template test of the draft (<c>FUN_1409c5040</c>, <b>Verified</b>): the template is in the campaign's <c>squads to use</c>, or that
+    /// list is empty (then any fits).
+    /// </summary>
+    static bool Fits(CampaignData? c, string templateId) => c is null || c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == templateId);
 
     /// <summary>
     /// A loaded platoon for a drafted homeless squad (<see cref="LoadedPlatoon"/>), not yet linked or registered: homed at <paramref name="home"/>,
@@ -1220,7 +1229,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     void EnlistDrafted(World world)
     {
-        foreach (var (p, kind) in _drafting)
+        foreach (var (p, kind, _, _) in _drafting)
         {
             if (kind == DraftKind.TownPlatoon)
             {
@@ -1272,11 +1281,13 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     void CancelDrafted(CampaignInstance inst)
     {
-        foreach (var (p, kind) in _drafting)
+        foreach (var (p, kind, waitLeft, point) in _drafting)
         {
             if (kind != DraftKind.TownPlatoon) continue;
 
             p.Campaign = null;
+            p.WaitLeft = waitLeft;
+            p.Point = point;
             inst.Platoons.Remove(p.Id);
         }
 
@@ -1349,7 +1360,7 @@ public sealed partial class PopulationSystem : IStateHashed
         p.Campaign is null && !p.Pinned && !p.Wild && p.Origin >= 0 && p.Faction == faction
         && !SplitOff(p) && (p.Saved is null || !p.Resident)
         && p.State != PlatoonState.Activating && !p.Regenerate
-        && (c is null || c.SquadsToUse.Count == 0 || c.SquadsToUse.Any(e => e.Id == p.TemplateId))
+        && Fits(c, p.TemplateId)
         && Intact(world, p);
 
     /// <summary>

@@ -910,7 +910,7 @@ internal static class SavedCharacters
             Position = new Vector3(platoon.Position.X, walk.GroundHeight(platoon.Position.X, platoon.Position.Y), platoon.Position.Y),
             HomeCentre = homeCentre,
             HomeRadius = homeRadius,
-            HomeBuilding = sp.Pinned && platoon.Origin >= 0 ? SavedHome(world, sp, data.Sites[platoon.Origin]) : null,
+            HomeBuilding = (sp.Pinned || platoon.Resident) && platoon.Origin >= 0 ? SavedHome(world, sp, data.Sites[platoon.Origin]) : null,
         };
     }
 

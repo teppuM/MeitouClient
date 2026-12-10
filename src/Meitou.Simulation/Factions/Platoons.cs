@@ -200,13 +200,12 @@ public sealed class Platoon
     /// <summary>
     /// A town's resident or bar squad a campaign drafted: it travels as a roaming platoon but keeps its squad type 1, so it counts in its town's
     /// resident pool and keeps the town from being wiped out (the original's join and campaign end change no platoon's squad type, home or
-    /// persistence, <c>FUN_1409c4720</c>, <c>FUN_1409d2660</c>). Saved as <c>sqt</c> 1 with <see cref="Saving.SaveCapture.RoamsKey"/>, which a
-    /// load reads back.
+    /// persistence, <c>FUN_1409c4720</c>, <c>FUN_1409d2660</c>). Saved as <c>sqt</c> 1 with <see cref="Saving.SaveCapture.ResidentKey"/>, which
+    /// a load reads back.
     /// </summary>
     public bool Resident
     {
-        get => _resident || Saved?.Source.Record is { } record && record.Ints.GetValueOrDefault("sqt", 2) == 1
-            && record.Bools.GetValueOrDefault(Saving.SaveCapture.RoamsKey);
+        get => _resident || Saved?.Source.Record.Bools.GetValueOrDefault(Saving.SaveCapture.ResidentKey) == true;
         set => _resident = value;
     }
 
@@ -624,7 +623,8 @@ public sealed class PlatoonRegistry
                 h.Add(stored.Pinned);
             }
             if (!p.IntactFlag) h.Add(0x496E7463);   // likewise while not intact
-            if (p.Persistent) h.Add(0x50657273);   // only a split-off prisoner's, likewise
+            if (p.Persistent) h.Add(0x50657273);   // only a split-off prisoner's or a drafted resident's, likewise
+            if (p.Resident) h.Add(0x52657369);   // only a drafted resident's, likewise
             if (!p.CanRegenerate) h.Add(0x4E6F5267);   // only when cleared, so worlds without slave or prisoner platoons hash as before
             if (p.SlaveCreated) h.Add(0x536C7650);
             if (p.MasterPlatoon >= 0) h.Add(p.MasterPlatoon);

@@ -158,6 +158,10 @@ the 166 player buildings whose BUILDING the data lacks, as the original does ([p
 
 **Roaming mark** (Meitou key `meitou roams`, a bool on a platoon record, absent on a town's own platoon): the platoon roamed when Meitou saved it, and the load makes it a roaming platoon again whatever `currentPackage` says (`SaveLoader.Travels`). A loaded platoon's `currentPackage` is the package it runs, which for a caravan stopped in a town is a bar package whose off-screen job is to stay home; without the mark the load would take such a platoon for its base town's own squad. It is written for every platoon that is not a town's own when saved, a wild one and a captive squad split off its town's squad included. A save of the original has no mark and is classified by the engine rule as before; the original ignores the key.
 
+**Drafted resident** (Meitou key `meitou drafted resident`, a bool, only when set): a town's resident or bar squad a faction campaign drafted
+(`Platoon.Resident`). It carries `meitou roams` and loads as a roaming platoon, but is written as its town's (`sqt` 1, `persistent`, `is
+resident` with its `homebuilding`), and the load keeps its home. The original ignores the key.
+
 **Guest mark** (Meitou key `meitou guest`, a bool on a platoon record, absent: none): a code mod moved the platoon to another town as a guest
 (`PopulationSystem.RehomePlatoon`, [modding](../modding.md) "Town overrides"); its `basetown` and `hometown` name the host town (with `meitou basetown`
 set) and it has no `homebuilding`. While unloaded its position is at the host and vec3 `meitou guest anchor` (x, 0, z) is the platoon place its

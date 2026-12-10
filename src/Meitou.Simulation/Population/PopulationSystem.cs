@@ -1452,14 +1452,27 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         bool held = ZoneActivation.InLoadedBox(at.X, at.Y, _active) || SquadCarriesPlayer(world, squad) || MemberInView(world, squad);
         if (!held) return false;
 
-        var stored = new StoredSquad { Name = squad.Name, HomeBuilding = squad.HomeBuilding, Shop = squad.Shop,
-            HomeFilled = squad.HomeFilled, Package = squad.Ai?.Current?.Id, Ai = Saving.AiSave.Of(squad.Ai) ?? squad.SavedAi };
+        var stored = TownStore(squad);
         var platoon = LoadedPlatoon(world, squad, site, at, stored.Package, stored);
         squad.PlatoonId = platoon.Id;
         squad.Pinned = true;
         world.Platoons.Add(platoon);
         return true;
     }
+
+    /// <summary>
+    /// The store of a loaded town squad that gets a platoon of its own (<see cref="KeepLoaded"/>, a campaign's draft): its name, home, shop, home
+    /// fill, package and AI, pinned.
+    /// </summary>
+    internal static StoredSquad TownStore(Squad squad) => new()
+    {
+        Name = squad.Name,
+        HomeBuilding = squad.HomeBuilding,
+        Shop = squad.Shop,
+        HomeFilled = squad.HomeFilled,
+        Package = squad.Ai?.Current?.Id,
+        Ai = Saving.AiSave.Of(squad.Ai) ?? squad.SavedAi,
+    };
 
     /// <summary>
     /// The one way to give a loaded squad that has none a platoon of its own (a town squad kept in the world as its town leaves, a homeless squad a
