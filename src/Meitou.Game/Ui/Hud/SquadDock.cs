@@ -252,7 +252,7 @@ internal sealed class SquadDock
                 tex = atlas;
             }
 
-            bool isDowned = m.Body is { Dead: true } or { Unconscious: true } || !m.CarriedBy.IsNone || m.InBed;
+            bool isDowned = PortraitBar.IsFaded(m);
             bool isHurt = PortraitBar.InDangerAway(m, cam.Eye, cam.Target);
             bool isCombat = m.CombatMode;
 

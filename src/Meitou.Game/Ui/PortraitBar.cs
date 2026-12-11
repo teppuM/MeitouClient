@@ -452,10 +452,7 @@ sealed class PortraitBar(PlayerInterface player)
         var s = PortraitState.None;
         if (m.Selected) s |= PortraitState.Selected;
         if (InDangerAway(m, eye, focus)) s |= PortraitState.Hurt;
-
-        bool dead = m.Body is { Dead: true } or { Unconscious: true };
-        bool carried = !m.CarriedBy.IsNone;
-        if (dead || carried || m.InBed) s |= PortraitState.Faded;
+        if (IsFaded(m)) s |= PortraitState.Faded;
 
         if (m.Body is { BeingEaten: true }) s |= PortraitState.Eaten;
         if (m.CombatMode) s |= PortraitState.Combat;
@@ -475,9 +472,20 @@ sealed class PortraitBar(PlayerInterface player)
         bool farAway = Vector3.DistanceSquared(m.Position, eye) >= 1e6f && Vector3.DistanceSquared(m.Position, focus) >= 1e5f;
         if (!farAway) return false;
 
-        bool down = m.Body is { Dead: true } or { Unconscious: true } || !m.CarriedBy.IsNone;
-        return !down && m.Threatened && m.Prison is null || m.Body is { BeingEaten: true };
+        return !IsDownOrCarried(m) && m.Threatened && m.Prison is null || m.Body is { BeingEaten: true };
     }
+
+    /// <summary>
+    /// Whether a squad member's portrait is faded (<see cref="PortraitState.Faded"/>, <c>FUN_140414dc0</c>): down, carried or in bed. The one HUD
+    /// faded test (the squad bar, the squad dock, the Overview's squads tab); never write <c>Dead || Unconscious || carried || InBed</c> inline.
+    /// </summary>
+    internal static bool IsFaded(CharacterSnapshot m) => IsDownOrCarried(m) || m.InBed;
+
+    /// <summary>
+    /// Dead, unconscious or carried: the down part of <see cref="IsFaded"/> and of <see cref="InDangerAway"/>'s test (<c>FUN_1404123a0</c>). Not
+    /// the simulation's <see cref="CharacterSnapshot.Down"/>, which also counts playing dead.
+    /// </summary>
+    static bool IsDownOrCarried(CharacterSnapshot m) => m.Body is { Dead: true } or { Unconscious: true } || !m.CarriedBy.IsNone;
 
     /// <summary>
     /// The background's alpha (<c>FUN_140415150</c>): a flash starts at 1 and moves by 2 per second, down to 0 and back, while the member is

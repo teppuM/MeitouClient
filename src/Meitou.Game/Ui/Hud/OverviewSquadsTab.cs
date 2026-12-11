@@ -471,7 +471,7 @@ internal sealed class OverviewSquadsTab
     {
         float frameH = tileR.Width;
         var frameR = new UiRect(tileR.X, tileR.Y, tileR.Width, frameH);
-        bool faded = member.Body is { Dead: true } or { Unconscious: true } || !member.CarriedBy.IsNone || member.InBed;
+        bool faded = PortraitBar.IsFaded(member);
 
         var rim = member.Selected
             ? UiTokens.Hex(0xe8d5a8, 0.96f)
