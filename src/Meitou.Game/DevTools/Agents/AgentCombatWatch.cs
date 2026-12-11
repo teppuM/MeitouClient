@@ -70,7 +70,7 @@ sealed class AgentCombatWatch(PlayerInterface player)
         _combatSampleTick = tick;
         var combat = world.Systems.OfType<CombatSystem>().FirstOrDefault();
         var table = world.Characters;
-        long keep = tick - (long)(31 / world.TickSeconds);
+        long keep = tick - world.TicksTruncate(31);
         foreach (var c in player.Session.CurrentSnapshot.Characters)
         {
             if (!table.TryResolveNext(c.Id, out int slot) || table.Cold(slot)?.Medical is not { } medical) continue;
@@ -158,7 +158,7 @@ sealed class AgentCombatWatch(PlayerInterface player)
         double span = 0;
         if (t is { Counts.Count: > 0 })
         {
-            var first = t.Counts.FirstOrDefault(e => e.Tick >= tick - (long)(30 / world.TickSeconds));
+            var first = t.Counts.FirstOrDefault(e => e.Tick >= tick - world.TicksTruncate(30));
             var last = t.Counts[^1];
             span = (last.Tick - first.Tick) * world.TickSeconds;
             blows = [last.Thrown - first.Thrown, last.Landed - first.Landed, last.Taken - first.Taken, last.Blocks - first.Blocks,

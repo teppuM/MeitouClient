@@ -382,13 +382,13 @@ public sealed class PursuitSystem(CombatSystem combat) : ITickSystem
         {
             bool clear = combat.SteersAt(world, i, t);
             if (!clear && !chasing)
-                steer.PathUntil = Orders.Holding(cold) ? 0 : world.Tick + (long)MathF.Ceiling(PathChaseSeconds / world.TickSeconds);
+                steer.PathUntil = Orders.Holding(cold) ? 0 : world.Tick + world.TicksCeil(PathChaseSeconds);
 
             // the band tested for, so a runner, which sets no band, tests again only on its cadence
             steer.LineClear = clear;
             steer.LineTarget = t;
             steer.LineGeneration = gen;
-            steer.LineTick = world.Tick + (long)MathF.Ceiling(RepathSeconds / world.TickSeconds);
+            steer.LineTick = world.Tick + world.TicksCeil(RepathSeconds);
             steer.Target = band;
         }
 
@@ -513,7 +513,7 @@ public sealed class PursuitSystem(CombatSystem combat) : ITickSystem
     internal static void NotePathFailure(World world, int i, CharacterCold cold, CharacterId target, float endReach)
     {
         var failures = cold.Ignored;
-        long armed = world.Tick + (long)MathF.Ceiling(PathFailureSeconds / world.TickSeconds);
+        long armed = world.Tick + world.TicksCeil(PathFailureSeconds);
         bool dropped = false;
         if (failures is not null)
         {
@@ -587,7 +587,7 @@ public sealed class PursuitSystem(CombatSystem combat) : ITickSystem
     {
         var failures = cold.Ignored ??= [];
         failures.RemoveAll(f => f.Key == IgnoreKey.Of(target) || f.Until <= world.Tick);
-        failures.Add((IgnoreKey.Of(target), world.Tick + (long)MathF.Ceiling(PathFailureSeconds / world.TickSeconds)));
+        failures.Add((IgnoreKey.Of(target), world.Tick + world.TicksCeil(PathFailureSeconds)));
     }
 
     /// <summary>

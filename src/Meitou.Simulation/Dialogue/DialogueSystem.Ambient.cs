@@ -416,7 +416,7 @@ public sealed partial class DialogueSystem
     /// <summary>
     /// <see cref="EventCooldownSeconds"/> in ticks, at least one.
     /// </summary>
-    static long CooldownTicks(World world) => Math.Max(1, (long)MathF.Ceiling(EventCooldownSeconds / world.TickSeconds));
+    static long CooldownTicks(World world) => Math.Max(1, world.TicksCeil(EventCooldownSeconds));
 
     /// <summary>
     /// Whether the character's <paramref name="ev"/> is still refused by its cooldown (<c>FUN_140684990</c>: the event's timer above 0); a run-out
@@ -662,7 +662,7 @@ public sealed partial class DialogueSystem
         }
         if (!c.Ended && NextBubble(world, c, line) is { } next)
         {
-            long due = world.Tick + (long)MathF.Ceiling(seconds / world.TickSeconds);
+            long due = world.Tick + world.TicksCeil(seconds);
             _bubbles[k] = new Bubble(c, next.Line, due, next.Speaker, Chained: true) { Through = next.Through };
             return false;
         }
@@ -681,7 +681,7 @@ public sealed partial class DialogueSystem
     /// </summary>
     void ShowBubble(World world, Conversation c, CharacterId speaker, string text, float seconds)
     {
-        long until = world.Tick + (long)MathF.Ceiling(seconds / world.TickSeconds);
+        long until = world.Tick + world.TicksCeil(seconds);
         _shown[speaker] = (text, until, IsLarge(c.Event), IsInterrupting(c.Event), c.Event, true, false);
         _speechChanged = true;
     }
@@ -880,7 +880,7 @@ public sealed partial class DialogueSystem
     internal float SayLine(World world, CharacterId who, string text, SpeechOptions options)
     {
         float seconds = options.Seconds > 0 ? options.Seconds : 2 + 0.12f * text.Length;
-        long until = world.Tick + (long)MathF.Ceiling(seconds / world.TickSeconds);
+        long until = world.Tick + world.TicksCeil(seconds);
         _shown[who] = (text, until, options.Large, options.Interrupting, 0, options.Holds, true);
         _speechChanged = true;
 

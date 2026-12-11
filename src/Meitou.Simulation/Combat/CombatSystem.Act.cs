@@ -998,7 +998,7 @@ public sealed partial class CombatSystem
         // A winner still blocking or dodging can turn on it only when that ends, so the yield runs from there (engine choice).
         int from = target.ReactTech >= 0 ? Math.Max(now, target.ReactStart + target.ReactTicks) : now;
         s.YieldTo = t;
-        s.YieldUntil = from + Math.Max(1, (int)MathF.Ceiling(CombatTuning.YieldSeconds / world.TickSeconds));
+        s.YieldUntil = from + Math.Max(1, world.TicksCeilInt(CombatTuning.YieldSeconds));
         return false;
     }
 
@@ -1260,7 +1260,7 @@ public sealed partial class CombatSystem
             // A swing holds its slot unless the target (a blocker) freed its slots after the swing started, or it has run past SlotHoldSeconds
             // (FUN_140668000).
             if (o.AttackTech >= 0 && o.NextBlow > 0 && o.AttackStart >= _read[t].SlotsCleared
-                && now - o.AttackStart <= (int)MathF.Ceiling(SlotHoldSeconds / world.TickSeconds))
+                && now - o.AttackStart <= world.TicksCeilInt(SlotHoldSeconds))
             {
                 if (++holders + ahead >= slots) return false;
                 continue;
@@ -1335,7 +1335,7 @@ public sealed partial class CombatSystem
     /// The Block order's slot timer: uniform 1.5 to 4.5 s (<b>Verified</b> literals, FUN_1402b3180).
     /// </summary>
     static int BlockTimerTicks(World world, ulong key, int now) =>
-        Math.Max(1, (int)MathF.Ceiling((1.5f + 3 * CombatRolls.Float(world.Seed, key, CombatRoll.BlockTimer, (ulong)(uint)now)) / world.TickSeconds));
+        Math.Max(1, world.TicksCeilInt(1.5f + 3 * CombatRolls.Float(world.Seed, key, CombatRoll.BlockTimer, (ulong)(uint)now)));
 
     /// <summary>
     /// A slot holder is dropped once its slot timer passes this (AttackSlotManager::periodicUpdate, <c>DAT_141683188</c>, Verified): even a swing

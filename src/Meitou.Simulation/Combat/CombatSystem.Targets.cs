@@ -103,7 +103,7 @@ public sealed partial class CombatSystem
     static int PickTicks(World world, CharacterCold cold)
     {
         float seconds = Orders.Holding(cold) ? HoldPickSeconds : PickSeconds;
-        return Math.Max(1, (int)MathF.Round(seconds / world.TickSeconds));
+        return Math.Max(1, world.TicksRoundInt(seconds));
     }
 
     /// <summary>

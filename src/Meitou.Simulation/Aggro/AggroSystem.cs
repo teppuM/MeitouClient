@@ -457,7 +457,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     /// <summary>
     /// The hearing cooldown in ticks (<see cref="HearCooldownSeconds"/>).
     /// </summary>
-    static long CooldownTicks(World world) => (long)MathF.Round(HearCooldownSeconds / world.TickSeconds);
+    static long CooldownTicks(World world) => world.TicksRound(HearCooldownSeconds);
 
     /// <summary>
     /// How long a pair stays alarmed (<c>FUN_140858f40</c> sets the sense entry's timer to 5 s, Verified) and the factor on the hearing chance
@@ -561,7 +561,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         }
 
         ref var heard = ref _slots[listener.Slot].Heard;
-        long until = world.Tick + (long)MathF.Round(AlarmSeconds / world.TickSeconds);
+        long until = world.Tick + world.TicksRound(AlarmSeconds);
         int k = FindHeard(heard, target.Slot, target.Generation);
         if (k >= 0) heard![k] = heard[k] with { AlarmUntil = until };
         else AddHeard(ref heard, new HeardPair { Target = target.Slot, Generation = target.Generation, Checked = -1, AlarmUntil = until });
@@ -2867,7 +2867,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     static void Watch(World world, CharacterCold sneaker, CharacterId looker, StealthExposure level)
     {
         var list = sneaker.Watchers ??= [];
-        long lapse = world.Tick - (long)MathF.Ceiling(WatcherSeconds / world.TickSeconds);
+        long lapse = world.Tick - world.TicksCeil(WatcherSeconds);
         list.RemoveAll(w => w.Tick < lapse || w.Looker == looker);
         list.Add(new StealthWatcher(looker, level, world.Tick));
     }

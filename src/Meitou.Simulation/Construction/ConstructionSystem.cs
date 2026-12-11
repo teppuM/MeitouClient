@@ -1661,6 +1661,13 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     public const float UnreachableSeconds = 20;
 
     /// <summary>
+    /// The tick until which a target found unreachable now is ignored: <see cref="UnreachableSeconds"/> from now, rounded up to whole ticks. The
+    /// one way to write <c>world.Tick + (long)MathF.Ceiling(UnreachableSeconds / world.TickSeconds)</c>. Not the walkability cache's
+    /// <see cref="Navigation.NavmeshWalkability.UnreachableSeconds"/>, a different constant of the same name.
+    /// </summary>
+    internal static long UnreachableUntil(World world) => world.Tick + world.TicksCeil(UnreachableSeconds);
+
+    /// <summary>
     /// The path of a worker ended short of its target (<c>FUN_14059c6d0</c>, "Task impossible: X can't get to Y"): the site, or the loose item it
     /// fetches, is ignored for <see cref="UnreachableSeconds"/> (readers: <see cref="EngineerWork"/>, <see cref="Source"/>). A fetcher of a loose
     /// item picks another source (<see cref="FetchFailed"/>); a worker of the site itself ends the work, as the plan step ends a task whose target
@@ -1683,7 +1690,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     /// Records a construction target whose walk ended short, shared by sites, fetched loose materials and door repairs.
     /// </summary>
     static void IgnoreTarget(World world, CharacterCold cold, string key) =>
-        cold.NoteUnreachable(key, world.Tick + (long)MathF.Ceiling(UnreachableSeconds / world.TickSeconds));
+        cold.NoteUnreachable(key, UnreachableUntil(world));
 
     /// <summary>
     /// Whether the worker still ignores the target <paramref name="key"/>.

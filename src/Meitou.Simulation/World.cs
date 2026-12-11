@@ -1170,6 +1170,30 @@ public sealed partial class World : IDisposable
     /// </summary>
     public float TickSeconds => Settings.TickSeconds;
     /// <summary>
+    /// The ticks of <paramref name="seconds"/> rounded up, in float maths; the one way to write
+    /// <c>(long)MathF.Ceiling(seconds / world.TickSeconds)</c>. Each site keeps its own rounding by name (<see cref="TicksRound"/>,
+    /// <see cref="TicksTruncate"/>): they agree where the seconds are whole ticks and differ elsewhere.
+    /// </summary>
+    internal long TicksCeil(float seconds) => (long)MathF.Ceiling(seconds / TickSeconds);
+    /// <summary>
+    /// <see cref="TicksCeil"/> as an int; the one way to write <c>(int)MathF.Ceiling(seconds / world.TickSeconds)</c>.
+    /// </summary>
+    internal int TicksCeilInt(float seconds) => (int)MathF.Ceiling(seconds / TickSeconds);
+    /// <summary>
+    /// The ticks of <paramref name="seconds"/> rounded to nearest (ties to even), in float maths; the one way to write
+    /// <c>(long)MathF.Round(seconds / world.TickSeconds)</c>.
+    /// </summary>
+    internal long TicksRound(float seconds) => (long)MathF.Round(seconds / TickSeconds);
+    /// <summary>
+    /// <see cref="TicksRound"/> as an int; the one way to write <c>(int)MathF.Round(seconds / world.TickSeconds)</c>.
+    /// </summary>
+    internal int TicksRoundInt(float seconds) => (int)MathF.Round(seconds / TickSeconds);
+    /// <summary>
+    /// The whole ticks of <paramref name="seconds"/> rounded toward zero, in float maths; the one way to write
+    /// <c>(long)(seconds / world.TickSeconds)</c>.
+    /// </summary>
+    internal long TicksTruncate(float seconds) => (long)(seconds / TickSeconds);
+    /// <summary>
     /// The combat smoothing window and decay for this world's fixed tick length, shared by both axes and all fighters.
     /// </summary>
     internal (int Count, float Ratio) SteeringFilter { get; }
@@ -1657,7 +1681,7 @@ public sealed partial class World : IDisposable
     /// </summary>
     public void Bark(CharacterId speaker, string text)
     {
-        _barks[speaker] = (text, Tick + (long)MathF.Ceiling((2 + 0.12f * text.Length) / TickSeconds));
+        _barks[speaker] = (text, Tick + TicksCeil(2 + 0.12f * text.Length));
     }
 
     /// <summary>

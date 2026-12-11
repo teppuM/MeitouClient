@@ -590,8 +590,8 @@ public sealed partial class CombatSystem
         {
             dSlot.StumbleClip = clip.Clip;
             dSlot.StumbleStart = now;
-            dSlot.BreakOutTick = now + Math.Max(1, (int)MathF.Round(CombatTuning.BreakOutSeconds / world.TickSeconds));
-            dSlot.StunUntil = now + Math.Max(1, (int)MathF.Ceiling(clip.Seconds / world.TickSeconds));
+            dSlot.BreakOutTick = now + Math.Max(1, world.TicksRoundInt(CombatTuning.BreakOutSeconds));
+            dSlot.StunUntil = now + Math.Max(1, world.TicksCeilInt(clip.Seconds));
 
             // the stumble state (8) ends the pause (FUN_14060cf60 clears +0x144)
             dSlot.PauseUntil = 0;
@@ -600,7 +600,7 @@ public sealed partial class CombatSystem
         }
         else
         {
-            dSlot.ReadyTick = Math.Max(dSlot.ReadyTick, now + (int)MathF.Ceiling(CombatTuning.InterruptPause / world.TickSeconds));
+            dSlot.ReadyTick = Math.Max(dSlot.ReadyTick, now + world.TicksCeilInt(CombatTuning.InterruptPause));
         }
     }
 

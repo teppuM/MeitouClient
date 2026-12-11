@@ -22,7 +22,7 @@ public sealed partial class AiSystem
     /// <summary>
     /// Ticks between two units (Task_Shopping's timer is 1.0 s, FUN_14033a4c0 / FUN_140337d00, Verified).
     /// </summary>
-    static long BuyTicks(World world) => (long)MathF.Ceiling(1 / world.TickSeconds);
+    static long BuyTicks(World world) => world.TicksCeil(1);
 
     /// <summary>
     /// Task_Shopping's update (<c>FUN_140337d00</c>) for every shopper whose timer ran out, in slot order: it buys one unit (<see cref="BuyOnce"/>)

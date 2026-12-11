@@ -243,7 +243,7 @@ public sealed class WeatherSystem(GameConstants constants) : ITickSystem
         if (_eventAfter.TryGetValue((id, ev), out long after) && world.Tick < after) return;
         if (_eventAfter.Count > 4096) _eventAfter.Clear();
 
-        _eventAfter[(id, ev)] = world.Tick + (long)MathF.Ceiling(EventPause / world.TickSeconds);
+        _eventAfter[(id, ev)] = world.Tick + world.TicksCeil(EventPause);
         Talk.FireEvent(world, id, CharacterId.None, ev);
     }
 

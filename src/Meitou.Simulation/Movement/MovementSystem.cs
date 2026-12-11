@@ -929,7 +929,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     static void GiveUpWalk(World world, in CharacterHot n, CharacterCold cold)
     {
         cold.GivenUpGoal = n.Goal;
-        cold.GivenUpRetryTick = world.Tick + (long)MathF.Ceiling(BlockedRetrySeconds / world.TickSeconds);
+        cold.GivenUpRetryTick = world.Tick + world.TicksCeil(BlockedRetrySeconds);
     }
 
     /// <summary>
@@ -1092,7 +1092,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
         if ((n.Flags & (ushort)(MoveFlags.NeedPath | MoveFlags.Pending)) != 0 || !now && world.Tick < cold.ProvisionalRepathTick)
             return;
 
-        cold.ProvisionalRepathTick = world.Tick + (long)MathF.Ceiling(ProvisionalRepathSeconds / world.TickSeconds);
+        cold.ProvisionalRepathTick = world.Tick + world.TicksCeil(ProvisionalRepathSeconds);
 
         // Blocked: the whole way again from where it stands; on the provisional part, a splice of the stretch ahead (MovementSystem.Splice.cs).
         if (now)
@@ -1147,7 +1147,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
         {
             if (!within && cold.BlockedRetryTick == 0) LogHeld(world, n, cold, provisional);
 
-            cold.BlockedRetryTick = within ? 0 : world.Tick + (long)MathF.Ceiling(BlockedRetrySeconds / world.TickSeconds);
+            cold.BlockedRetryTick = within ? 0 : world.Tick + world.TicksCeil(BlockedRetrySeconds);
             Reroute(world, ref n, cold, now: true);
         }
 

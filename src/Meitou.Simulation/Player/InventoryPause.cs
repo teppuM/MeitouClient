@@ -41,7 +41,7 @@ public static class InventoryPause
 
         var cold = world.Characters.Cold(slot)!;
         cold.PauseIgnoresCombat = false;
-        cold.JobsWaitUntil = world.Tick + (long)MathF.Ceiling(ResumeSeconds / world.TickSeconds);
+        cold.JobsWaitUntil = world.Tick + world.TicksCeil(ResumeSeconds);
     }
 
     /// <summary>

@@ -62,7 +62,7 @@ sealed class FightLog
     bool Repeated(World world, int attacker, int target, string cause)
     {
         var key = (world.Characters.IdOf(attacker), world.Characters.IdOf(target), cause);
-        long window = (long)(RepeatSeconds / world.TickSeconds);
+        long window = world.TicksTruncate(RepeatSeconds);
         bool repeated = _last.TryGetValue(key, out long last) && world.Tick - last < window;
         _last[key] = world.Tick;
         if (_last.Count > MaxRemembered) Forget(world.Tick - window);

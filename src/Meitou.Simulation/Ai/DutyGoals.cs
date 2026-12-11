@@ -360,7 +360,7 @@ internal sealed class DutyGoals
     internal void LostWalk(World world, int slot, TaskType type, IgnoreKey? target)
     {
         if (target is { } key && world.Characters.Cold(slot) is { } cold)
-            cold.Ignore(key, world.Tick + (long)MathF.Ceiling(Construction.ConstructionSystem.UnreachableSeconds / world.TickSeconds));
+            cold.Ignore(key, Construction.ConstructionSystem.UnreachableUntil(world));
 
         Done(world, slot, type);
     }

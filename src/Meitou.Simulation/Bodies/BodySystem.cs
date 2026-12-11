@@ -723,7 +723,7 @@ public sealed class BodySystem(GameConstants constants, BodyOptions? options = n
     /// A sneaker's exposure for its stealth XP: an exposure older than a second (a looker's scan interval with room to spare) has lapsed.
     /// </summary>
     internal static StealthExposure ExposureOf(World world, CharacterCold cold) =>
-        cold.StealthExposureTick >= world.Tick - (long)MathF.Ceiling(1 / world.TickSeconds) ? cold.StealthExposure : StealthExposure.Unobserved;
+        cold.StealthExposureTick >= world.Tick - world.TicksCeil(1) ? cold.StealthExposure : StealthExposure.Unobserved;
 
     /// <summary>
     /// The exposure a sneaker's stealth XP is paid at: <see cref="ExposureOf"/>, raised to noticed by a watcher of the last 4 s. The Stealth
@@ -763,7 +763,7 @@ public sealed class BodySystem(GameConstants constants, BodyOptions? options = n
     static bool Watched(World world, CharacterCold cold)
     {
         if (cold.Watchers is not { Count: > 0 } list) return false;
-        long lapse = world.Tick - (long)MathF.Ceiling(AggroSystem.WatcherSeconds / world.TickSeconds);
+        long lapse = world.Tick - world.TicksCeil(AggroSystem.WatcherSeconds);
         var table = world.Characters;
         foreach (var w in list)
             if (w.Tick >= lapse && w.Level >= StealthExposure.Noticed && table.TryResolveNext(w.Looker, out int s)

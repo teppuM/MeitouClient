@@ -70,7 +70,7 @@ internal sealed class BoardRequests
     {
         if (asker == subject) return;
 
-        long until = world.Tick + (long)MathF.Ceiling(LifeSeconds / world.TickSeconds);
+        long until = world.Tick + world.TicksCeil(LifeSeconds);
         int at = IndexOf(asker);
         var goal = at >= 0 && Same(_entries[at].Goal, type, tier, weight) ? _entries[at].Goal : GoalOf(type, tier, weight);
         var entry = new BoardRequest(asker, subject, goal, until);

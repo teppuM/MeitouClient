@@ -1584,7 +1584,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     bool FetchFailed(World world, TownDuty d, CharacterCold gc, bool lost)
     {
         IgnoreKey? key = d.Item >= 0 ? new IgnoreKey(Items.LooseSource.Key(d.Item), default) : TargetKey(d);
-        long until = world.Tick + (long)MathF.Ceiling(Construction.ConstructionSystem.UnreachableSeconds / world.TickSeconds);
+        long until = Construction.ConstructionSystem.UnreachableUntil(world);
         if (lost && key is { } k) gc.Ignore(k, until);
 
         End(world, d);
@@ -1684,7 +1684,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     {
         if (d.Chosen != TaskType.None) _goalDuties?.LostWalk(world, g, d.Chosen, key);
         else if (key is { } k && world.Characters.Cold(g) is { } cold)
-            cold.Ignore(k, world.Tick + (long)MathF.Ceiling(Construction.ConstructionSystem.UnreachableSeconds / world.TickSeconds));
+            cold.Ignore(k, Construction.ConstructionSystem.UnreachableUntil(world));
 
         return End(world, d);
     }

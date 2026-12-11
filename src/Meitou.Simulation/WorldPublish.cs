@@ -1141,7 +1141,7 @@ public sealed partial class World
     {
         if (cold.Watchers is not { Count: > 0 } list) return [];
 
-        long lapse = Tick - (long)MathF.Ceiling(AggroSystem.WatcherSeconds / TickSeconds);
+        long lapse = Tick - TicksCeil(AggroSystem.WatcherSeconds);
         var views = new List<WatcherView>(list.Count);
 
         foreach (var w in list)

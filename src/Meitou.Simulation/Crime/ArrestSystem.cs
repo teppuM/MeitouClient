@@ -1365,7 +1365,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
         if (walking) return true;
 
         // A lost walk (FUN_14050d970): the cage goes into the guard's ignore map for 20 s and the finder picks again.
-        gc.Ignore(CageKey(cage), world.Tick + (long)MathF.Ceiling(Construction.ConstructionSystem.UnreachableSeconds / world.TickSeconds));
+        gc.Ignore(CageKey(cage), Construction.ConstructionSystem.UnreachableUntil(world));
         return ToCage(world, a, g);
     }
 

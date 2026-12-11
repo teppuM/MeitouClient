@@ -1250,7 +1250,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     void Impossible(World world, int i, CharacterCold cold, BuildSite site)
     {
         cold.PathFailed = false;
-        cold.NoteUnreachable(site.Id, world.Tick + (long)MathF.Ceiling(ConstructionSystem.UnreachableSeconds / world.TickSeconds));
+        cold.NoteUnreachable(site.Id, ConstructionSystem.UnreachableUntil(world));
         End(world, i);
     }
 

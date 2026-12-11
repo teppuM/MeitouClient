@@ -348,7 +348,7 @@ sealed class SpeechChains
     /// <summary>
     /// <paramref name="seconds"/> as whole ticks, rounded up; none for less than none.
     /// </summary>
-    static long Ticks(World world, float seconds) => seconds > 0 ? (long)MathF.Ceiling(seconds / world.TickSeconds) : 0;
+    static long Ticks(World world, float seconds) => seconds > 0 ? world.TicksCeil(seconds) : 0;
 
     /// <summary>
     /// A turn whose speaker cannot speak for <paramref name="why"/>: waited for while the chain's wait allows (returns false), else skipped or the

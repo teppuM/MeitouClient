@@ -34,7 +34,7 @@ public sealed class MapSquads
     {
         if (world.Tick < _due) return _shown;
 
-        _due = world.Tick + Math.Max(1, (long)(1 / world.TickSeconds));
+        _due = world.Tick + Math.Max(1, world.TicksTruncate(1));
         var list = new List<MapSquadSnapshot>();
         var listed = new HashSet<int>();
         AddCampaigns(world, list, listed);
