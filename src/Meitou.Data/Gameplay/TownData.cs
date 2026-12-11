@@ -121,6 +121,13 @@ public sealed record TownData
     public float TownRadiusMult { get; init; } = 1;
 
     /// <summary>
+    /// The radius population code uses to spawn and scatter a town's squads round it: <see cref="SizeRadius"/> x <see cref="TownRadiusMult"/>. It
+    /// differs from <see cref="Radius"/>, the town's radius as the game uses it. The one way to read it; never write
+    /// <c>SizeRadius * TownRadiusMult</c> inline.
+    /// </summary>
+    public float ScatterRadius => SizeRadius * TownRadiusMult;
+
+    /// <summary>
     /// The town's radius as the game uses it for a non-player town (<c>Town::vfunc_84</c>, docs/game/buildings-production.md "Towns"):
     /// <see cref="TownRadiusMult"/> x 2500 for a Town, 937.5 a Village, 875 Ruins, 437.5 a PointOfInterest, 0 a NestMarker or Null, 1250 the rest.
     /// </summary>

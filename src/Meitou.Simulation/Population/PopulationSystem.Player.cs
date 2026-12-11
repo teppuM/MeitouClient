@@ -154,7 +154,7 @@ public sealed partial class PopulationSystem
     List<Squad> SpawnStartSquads(World world, NewGameStart start, ulong key, Vector2 at, TownSite? town)
     {
         var groups = PlanStartGroups(world, start, key);
-        float radius = town is null ? 100 : town.Town.SizeRadius * town.Town.TownRadiusMult;
+        float radius = town is null ? 100 : town.Town.ScatterRadius;
         var squads = new List<Squad>();
         foreach (var group in groups)
             squads.Add(SpawnStartGroup(world, start, key, at, radius, group));

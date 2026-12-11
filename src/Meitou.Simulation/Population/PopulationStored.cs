@@ -133,11 +133,11 @@ public sealed partial class PopulationSystem
             return SpawnStoredWithoutTown(world, p, stored);
 
         var site = _data.Sites[p.Origin];
-        float radius = site.Town.SizeRadius * site.Town.TownRadiusMult;
+        float radius = site.Town.ScatterRadius;
         bool resume = ResidentSchedule && stored.Pinned && world.GameHours - stored.StoredHours >= ScheduleAfterHours;
         var squad = SpawnKept(
             world, stored, p.TemplateId, p.Faction, p.Origin, p.Id, p.Position, new Vector2(site.Position.X, site.Position.Z),
-            Math.Max(radius * 0.8f, 40), p.Size);
+            HomeRadiusRound(radius), p.Size);
         if (squad is not null) squad.Resume = resume;
         return squad;
     }

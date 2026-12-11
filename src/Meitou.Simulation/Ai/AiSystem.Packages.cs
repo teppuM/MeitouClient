@@ -261,12 +261,12 @@ public sealed partial class AiSystem
     }
 
     /// <summary>
-    /// The radius of the running package's mission town: its site's size radius times the town's multiplier, else the player town's radius; 0
-    /// without one.
+    /// The radius of the running package's mission town: its site's <see cref="TownData.ScatterRadius"/>, else the player town's radius; 0 without
+    /// one.
     /// </summary>
     float DestinationRadius(World world, Blackboard board) =>
         board.Destination.Site >= 0
-            ? data.Sites[board.Destination.Site].Town.SizeRadius * data.Sites[board.Destination.Site].Town.TownRadiusMult
+            ? data.Sites[board.Destination.Site].Town.ScatterRadius
             : world.Buildings.FindTown(board.Destination.PlayerTown)?.Radius ?? 0;
 
     /// <summary>

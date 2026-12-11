@@ -1121,7 +1121,7 @@ public sealed partial class PopulationSystem
     /// <summary>
     /// The radius a nest's squads wander in: its town radius, at least 100.
     /// </summary>
-    static float NestRadius(TownData nest) => Math.Max(nest.SizeRadius * nest.TownRadiusMult, 100);
+    static float NestRadius(TownData nest) => Math.Max(nest.ScatterRadius, 100);
 
     #endregion
 

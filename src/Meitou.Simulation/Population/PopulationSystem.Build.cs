@@ -205,7 +205,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     Vector2 Place(TownSite site, ulong seed, ulong key, IWalkability walk)
     {
-        float radius = site.Town.SizeRadius * site.Town.TownRadiusMult * _settings.PlacementRadiusShare;
+        float radius = site.Town.ScatterRadius * _settings.PlacementRadiusShare;
         var centre = new Vector2(site.Position.X, site.Position.Z);
         for (int attempt = 0; attempt < 12; attempt++)
         {

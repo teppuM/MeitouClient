@@ -1305,11 +1305,11 @@ public sealed partial class PopulationSystem
         else
         {
             var site = _data.Sites[p.Origin];
-            float radius = site.Town.SizeRadius * site.Town.TownRadiusMult;
+            float radius = site.Town.ScatterRadius;
             if (b.Saved is { } members && p.Saved is { } saved)
             {
                 squad = Saving.SavedCharacters.Spawn(world, p, saved, members, _data, _assembly, new Vector2(site.Position.X, site.Position.Z),
-                    Math.Max(radius * 0.8f, 40));
+                    HomeRadiusRound(radius));
             }
             else squad = b.Squad is null ? null : SpawnSquad(world, b.Squad, site, radius, platoonId: p.Id);
         }
@@ -1340,7 +1340,7 @@ public sealed partial class PopulationSystem
         if (b.Squad is { } made && p.Stored is null && (uint)p.Origin < (uint)_data.Sites.Count)
         {
             var originSite = _data.Sites[p.Origin];
-            MakeSlavesForPlatoon(world, made, squad, p, originSite, originSite.Town.SizeRadius * originSite.Town.TownRadiusMult);
+            MakeSlavesForPlatoon(world, made, squad, p, originSite, originSite.Town.ScatterRadius);
         }
     }
 

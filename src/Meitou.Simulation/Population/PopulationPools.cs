@@ -510,7 +510,7 @@ public sealed partial class PopulationSystem
     Squad? RenewRoamer(World world, Platoon p)
     {
         var site = _data.Sites[p.Origin];
-        float radius = site.Town.SizeRadius * site.Town.TownRadiusMult;
+        float radius = site.Town.ScatterRadius;
         ReleaseUniques(world, p);
         if (RollTemplate(world, p).Built is not { } built) return null;
 
@@ -571,7 +571,7 @@ public sealed partial class PopulationSystem
     Squad? Regenerate(World world, Platoon p)
     {
         var site = _data.Sites[p.Origin];
-        float radius = site.Town.SizeRadius * site.Town.TownRadiusMult;
+        float radius = site.Town.ScatterRadius;
         var home = HomeOf(world, p, site);
 
         // Its unique members are freed first, so the fresh squad makes them again rather than their replacements.
@@ -638,7 +638,7 @@ public sealed partial class PopulationSystem
     {
         if (p.Origin < 0) return MakeUnmadeWild(world, p);
         var site = _data.Sites[p.Origin];
-        float radius = site.Town.SizeRadius * site.Town.TownRadiusMult;
+        float radius = site.Town.ScatterRadius;
         var home = p.Saved is { } sp ? Saving.SavedCharacters.SavedHome(world, sp, site) : null;
         if (RollTemplate(world, p).Built is not { } built) return null;
 
