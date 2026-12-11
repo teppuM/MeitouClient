@@ -932,7 +932,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         var prev = table.Previous;
         var next = table.Next;
         byte task = next[i].Task;
-        var war = cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
+        var war = SquadWar(world, cold);
 
         // One that could pick a fight now: free, able, of a faction with an enemy about (or at war, or with a TEMP_ENEMY tag of its squad).
         bool looks = Settings.AttackOnSight && !Busy(cold, task)
@@ -1095,6 +1095,13 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     /// </summary>
     static Squad? SharedSquadOf(World world, CharacterCold cold) =>
         cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { } squad && SharedSightings.Shares(world, squad) ? squad : null;
+
+    /// <summary>
+    /// The war targets of <paramref name="cold"/>'s squad when it is assaulting (<see cref="WarTargets.IsSet"/>), else <see cref="WarTargets.None"/>.
+    /// The one way a look reads them; never write the squad lookup inline.
+    /// </summary>
+    static WarTargets SquadWar(World world, CharacterCold cold) =>
+        cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
 
     /// <summary>
     /// The faction <paramref name="cold"/>'s squad is contracted to (<see cref="Scan.Employer"/>): the mission employer's (the hirer) for signal 12,
@@ -1264,7 +1271,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
             return;
         }
 
-        var war = cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
+        var war = SquadWar(world, cold);
         var scan = NewScan(world, looker, cold, war, MathF.Max(0, RangeOf(cold, Settings.SightRange)), null);
         scan.FullTags = true;
         var entry = new SenseEntry { Target = target, Generation = gen };
@@ -2077,7 +2084,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
             return CharacterId.None;
         }
 
-        var war = cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
+        var war = SquadWar(world, cold);
         if (finder == FoeFinder.TroubleMakers) return FindTroubleMaker(world, slot, cold, own, war, pending);
 
         bool neutrals = finder == FoeFinder.EnemiesAndNeutrals;
@@ -2926,7 +2933,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         // Asked before the slots hold the character (no tick's Schedule yet): take the table as the next Schedule will.
         if ((uint)slot >= (uint)_slots.Length) Sync(world.Characters);
 
-        var war = cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
+        var war = SquadWar(world, cold);
         var scan = NewScan(world, slot, cold, war, MathF.Max(0, RangeOf(cold, Settings.SightRange)), null, keepSenses: false);
         Candidate(ref scan, target, targetCold);
         return scan.Best == target;
