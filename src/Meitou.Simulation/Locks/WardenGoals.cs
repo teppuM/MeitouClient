@@ -384,7 +384,7 @@ internal sealed class WardenGoals(LockSystem locks)
     float Find(World world, SortedDictionary<int, Pick> picks, in DutyAsk ask, out PlanTarget target)
     {
         if (_acting.TryGetValue(ask.Slot, out var act) && act.Id == ask.Id && act.Goal == ask.Type) target = act.Target;
-        else if (picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id && StillWanted(world, ask.Type, pick.Target)) target = pick.Target;
+        else if (SlotPicks.PickOf(picks, ask, p => p.Id) is { } pick && StillWanted(world, ask.Type, pick.Target)) target = pick.Target;
         else target = default;
 
         return target.IsNone ? 0 : 1;

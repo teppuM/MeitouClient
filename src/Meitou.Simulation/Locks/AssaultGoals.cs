@@ -499,7 +499,7 @@ internal sealed class AssaultGoals(LockSystem locks)
 
         if (_acting.TryGetValue(ask.Slot, out var act) && act.Id == ask.Id && Keeps(world, ask.Slot, cold, act.Target))
             target = act.Target;
-        else if (_picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id && Keeps(world, ask.Slot, cold, pick.Target))
+        else if (SlotPicks.PickOf(_picks, ask, p => p.Id) is { } pick && Keeps(world, ask.Slot, cold, pick.Target))
             target = pick.Target;
         else
             target = PickTarget(world, cold, world.Characters.Previous[ask.Slot].Position);

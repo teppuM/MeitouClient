@@ -20,7 +20,9 @@ internal static class SlotPicks
             if (!table.TryResolveNext(looker(pick), out int at) || at != slot) (stale ??= []).Add(slot);
         }
 
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
+        if (stale is null) return;
+
+        foreach (int slot in stale) picks.Remove(slot);
     }
 
     /// <summary>

@@ -235,7 +235,7 @@ internal sealed class RescueGoals
     float Find(SortedDictionary<int, Pick> picks, in DutyAsk ask, out PlanTarget target)
     {
         if (Acts(ask.Slot, ask.Id, ask.Type)) target = _acting[ask.Slot].Target;
-        else if (picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id) target = pick.Target;
+        else if (SlotPicks.PickOf(picks, ask, p => p.Id) is { } pick) target = pick.Target;
         else target = default;
 
         return target.IsNone ? 0 : 1;
