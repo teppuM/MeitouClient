@@ -566,7 +566,7 @@ public static class InventoryCommands
 
     /// <summary>
     /// The types that never stack (<c>FUN_14075e090</c>): WEAPON, ARMOUR, CONTAINER, MAP_ITEM, CROSSBOW, LIMB_REPLACEMENT; the others stack up to
-    /// their record's <c>stackable</c>.
+    /// their record's <c>stackable</c>. The one list of them; never write the type list inline.
     /// </summary>
     public static bool NeverStacks(FcsRecordType type) =>
         type is FcsRecordType.Weapon or FcsRecordType.Armour or FcsRecordType.Container or FcsRecordType.MapItem or FcsRecordType.Crossbow
@@ -578,9 +578,8 @@ public static class InventoryCommands
     /// equal, <b>Verified</b> with the Kenshi harness), of a type that stacks; Meitou also keeps death and differently mod-tagged items apart, as
     /// <see cref="Inventory.Add"/> does. Unique items join ordinary ones, as in the original (<see cref="Inventory.SameStack"/>).
     /// </summary>
-    public static bool Stackable(ItemInstance a, ItemInstance b) => !NeverStacks(a.Type) && a.Record == b.Record && a.MaterialId == b.MaterialId
-            && a.CompanyId == b.CompanyId
-        && a.Tags == b.Tags && a.Mark == b.Mark && a.Death == b.Death && a.Contents is null && b.Contents is null;
+    public static bool Stackable(ItemInstance a, ItemInstance b) => !NeverStacks(a.Type) && Inventory.SameStack(a, b) && a.Contents is null
+        && b.Contents is null;
 
     /// <summary>
     /// The original's stack join (<c>FUN_14075e220</c>, <b>Verified</b> by decompile): <paramref name="from"/>'s units and charges go into

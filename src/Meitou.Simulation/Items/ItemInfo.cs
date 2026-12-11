@@ -170,12 +170,10 @@ public sealed record ItemInfo(string Id, string Name, FcsRecordType Type)
     }
 
     /// <summary>
-    /// The stack limit of an item record (<see cref="StackLimit"/>): 1 for the types that never stack, else the record's <c>stackable</c> (at least
-    /// 1).
+    /// The stack limit of an item record (<see cref="StackLimit"/>): 1 for the types that never stack (<see cref="InventoryCommands.NeverStacks"/>),
+    /// else the record's <c>stackable</c> (at least 1).
     /// </summary>
-    public static int StackLimitOf(GameRecord r) => r.Type is FcsRecordType.Weapon or FcsRecordType.Armour or FcsRecordType.Container
-            or FcsRecordType.MapItem
-        or FcsRecordType.Crossbow or FcsRecordType.LimbReplacement ? 1 : Math.Max(r.GetInt("stackable", 1), 1);
+    public static int StackLimitOf(GameRecord r) => InventoryCommands.NeverStacks(r.Type) ? 1 : Math.Max(r.GetInt("stackable", 1), 1);
 
     /// <summary>
     /// The stack limit of an item inside a container with the given bonus (the exe's <c>FUN_1407466b0</c>, <b>Observed</b>): trunc(max(limit,
