@@ -808,7 +808,8 @@ sealed class HeldItems(PopulationData? data)
     /// <summary>
     /// The end of a placement of <paramref name="units"/> held units: when the item leaves its window (<see cref="Placing.Changes"/>), a looted
     /// body learns of the take (<see cref="HeldItemTheft.LeftLoot"/>) and the take is reported; then <see cref="Touched"/>. The one finish step of
-    /// a placement into a grid; never write it inline.
+    /// a placement into a grid; never write it inline. <see cref="Swap"/> keeps its own copy: it reports <c>item.Quantity</c> read after the
+    /// deal and loot callbacks, which a units argument would read before them.
     /// </summary>
     void Placed(in Placing p, int units)
     {

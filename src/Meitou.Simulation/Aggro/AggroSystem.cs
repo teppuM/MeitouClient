@@ -1098,7 +1098,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
 
     /// <summary>
     /// The war targets of <paramref name="cold"/>'s squad when it is assaulting (<see cref="WarTargets.IsSet"/>), else <see cref="WarTargets.None"/>.
-    /// The one way a look reads them; never write the squad lookup inline.
+    /// The one way to read them; never write the squad lookup inline.
     /// </summary>
     static WarTargets SquadWar(World world, CharacterCold cold) =>
         cold.SquadId >= 0 && world.Squads.Find(cold.SquadId) is { War.IsSet: true } assaulting ? assaulting.War : WarTargets.None;
