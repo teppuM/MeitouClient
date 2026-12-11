@@ -274,7 +274,7 @@ static class SaveProbe
     static void Premises(ProbeWorld probe, int rounds, int interval)
     {
         var world = probe.World;
-        var locks = world.Systems.OfType<LockSystem>().FirstOrDefault();
+        var locks = world.SystemOf<LockSystem>();
         Homes(probe, HomesRadius);
         for (int round = 0; round < rounds; round++)
         {
@@ -463,7 +463,7 @@ static class SaveProbe
         world.Commands.Enqueue(new DebugHeal(movers, Limbs: true) { Tick = world.Tick });
         world.Commands.Enqueue(new DebugTeleport(movers, to) { Tick = world.Tick });
         world.ViewPosition = to;   // the camera on the meeting: the NPCs there are in view and get their update turns
-        if (forget && world.Systems.OfType<DialogueSystem>().FirstOrDefault() is { } talk)
+        if (forget && world.SystemOf<DialogueSystem>() is { } talk)
             foreach (var id in movers) talk.Memory.ClearShort(t.Cold(host)!.SquadId, id, MemoryTag.TempEnemy);
         if (dress) foreach (var id in movers) WearUniforms(t.Cold(id.Slot)!);
         Console.WriteLine($"{movers.Count} healed and sent {gap:F0} from {probe.Who(host)}{(forget ? ", TEMP_ENEMY dropped" : "")}");
@@ -507,7 +507,7 @@ static class SaveProbe
     static void MetBy(ProbeWorld probe, Squad? squad, CharacterId who)
     {
         var t = probe.Characters;
-        var memory = probe.World.Systems.OfType<DialogueSystem>().FirstOrDefault()?.Memory;
+        var memory = probe.World.SystemOf<DialogueSystem>()?.Memory;
         foreach (var m in squad?.Members ?? [])
         {
             if (!t.TryResolveNext(m, out int i)) continue;
@@ -528,7 +528,7 @@ static class SaveProbe
     {
         var t = probe.Characters;
         var combat = probe.World.Systems.OfType<CombatSystem>().First();
-        var memory = probe.World.Systems.OfType<DialogueSystem>().FirstOrDefault()?.Memory;
+        var memory = probe.World.SystemOf<DialogueSystem>()?.Memory;
         SavedMemory(probe, name);
 
         for (int round = 0; round < rounds; round++)
@@ -630,7 +630,7 @@ static class SaveProbe
     static IEnumerable<string> MatesTaking(ProbeWorld probe, int slot, CharacterCold c)
     {
         var table = probe.Characters;
-        var aggro = probe.World.Systems.OfType<Meitou.Simulation.Aggro.AggroSystem>().FirstOrDefault();
+        var aggro = probe.World.SystemOf<Meitou.Simulation.Aggro.AggroSystem>();
         if (aggro is null || probe.World.Squads.Find(c.SquadId) is not { } squad) yield break;
 
         foreach (var m in squad.Members)
@@ -1394,7 +1394,7 @@ static class SaveProbe
     {
         var t = probe.Characters;
         var sight = probe.World.Sight;
-        var memory = probe.World.Systems.OfType<DialogueSystem>().FirstOrDefault()?.Memory;
+        var memory = probe.World.SystemOf<DialogueSystem>()?.Memory;
         var at = t.Next[leader].Position;
         var c = t.Cold(leader)!;
         Console.WriteLine($"tick {probe.World.Tick} {probe.Who(leader)} {Held(c)} escaped={c.Escaped} place={sight.PlaceOf(leader)} "

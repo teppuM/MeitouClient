@@ -16,7 +16,7 @@ public sealed partial class World
         if (Characters.Phase != TablePhase.Outside)
             throw new InvalidOperationException("population loading requires a tick boundary");
 
-        var population = _systems.OfType<PopulationSystem>().FirstOrDefault();
+        var population = SystemOf<PopulationSystem>();
         if (population is null)
         {
             StateObservers.Loaded?.TellPending(this);
@@ -56,7 +56,7 @@ public sealed partial class World
         if (Characters.Phase != TablePhase.Outside)
             throw new InvalidOperationException("the loading pause requires a tick boundary");
 
-        var population = _systems.OfType<PopulationSystem>().FirstOrDefault();
+        var population = SystemOf<PopulationSystem>();
         if (population is null || (Commands.LastDue<FocusCommand>(Tick)?.Position ?? population.Focus) is not { } focus) return (false, false);
 
         held = LoadingPause.Step(this, population, focus, held, paused);

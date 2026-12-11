@@ -2587,9 +2587,8 @@ sealed class BuildMode(PlayerInterface player)
     /// </summary>
     IReadOnlyList<Simulation.Production.ModJobOffer> JobOffers()
     {
-        IReadOnlyList<Simulation.Production.ModJobOffer>? offers = player.Session.World.Systems
-            .OfType<Simulation.Player.PlayerSystem>()
-            .FirstOrDefault()?.Extensions?.JobOffers;
+        IReadOnlyList<Simulation.Production.ModJobOffer>? offers =
+            player.Session.World.SystemOf<Simulation.Player.PlayerSystem>()?.Extensions?.JobOffers;
         return offers ?? [];
     }
 
