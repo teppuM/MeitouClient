@@ -373,8 +373,8 @@ public sealed partial class DialogueSystem
             ForgiveBookingFaction(world, entry.Faction, target);
         }
 
-        if (Position(world, target) is { } at && TownAt(at) is >= 0 and var town && town < _data.SiteFactions.Count
-            && ledger.BookedFor(_data.Relations, _data.SiteFactions[town]) is { } local)
+        if (Position(world, target) is { } at && TownAt(at) is >= 0 and var town
+            && ledger.BookedFor(_data.Relations, _data.FactionOfSite(town)) is { } local)
         {
             Crime.CrimeSystem.ClearBounty(world, wanted, tc, ledger, local, reason, Population.CampaignTown.OfSite(town));
             if (local.Faction != clearedSpeaker) ForgiveBookingFaction(world, local.Faction, target);

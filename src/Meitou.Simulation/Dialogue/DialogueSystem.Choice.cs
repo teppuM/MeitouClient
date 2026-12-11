@@ -394,5 +394,5 @@ public sealed partial class DialogueSystem
     /// The record id of the faction of the placed town at <paramref name="at"/>; null outside every town or for a town of none.
     /// </summary>
     string? TownFaction(World world, Vector3 at) =>
-        TownAt(at) is >= 0 and var site && site < _data.SiteFactions.Count && _data.SiteFactions[site] is >= 0 and var f ? FactionId(f) : null;
+        TownAt(at) is >= 0 and var site && _data.FactionOfSite(site) is >= 0 and var f ? FactionId(f) : null;
 }

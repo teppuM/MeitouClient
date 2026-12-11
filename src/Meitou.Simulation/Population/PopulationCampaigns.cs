@@ -524,7 +524,7 @@ public sealed partial class PopulationSystem : IStateHashed
     {
         int player = PlayerFactionOf(world);
         if (player < 0 || t.Nest > 0) return false;
-        if (t.Site >= 0) return t.Site < _data.SiteFactions.Count && _data.SiteFactions[t.Site] == player;
+        if (t.Site >= 0) return _data.FactionOfSite(t.Site) == player;
 
         return world.Buildings.FindTown(t.PlayerTown)?.Owner == player;
     }
@@ -547,7 +547,7 @@ public sealed partial class PopulationSystem : IStateHashed
         foreach (var site in _data.Sites)
         {
             if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
-            if (_data.SiteFactions[site.Index] != faction && !alsoSite(site)) continue;
+            if (_data.FactionOfSite(site.Index) != faction && !alsoSite(site)) continue;
 
             float d = Vector2.DistanceSquared(at, SiteCentre(site.Index));
             if (d < bestD) (best, bestD) = (CampaignTown.OfSite(site.Index), d);
@@ -618,7 +618,7 @@ public sealed partial class PopulationSystem : IStateHashed
         float bestD = float.MaxValue;
         foreach (var site in _data.Sites)
         {
-            if (_data.SiteFactions[site.Index] != faction) continue;
+            if (_data.FactionOfSite(site.Index) != faction) continue;
 
             float d = Vector2.DistanceSquared(at, SiteCentre(site.Index));
             if (d < bestD) (best, bestD) = (site.Index, d);
@@ -753,7 +753,7 @@ public sealed partial class PopulationSystem : IStateHashed
         bool strict = _data.Factions[faction].BooksBounties;
         foreach (var site in _data.Sites)
         {
-            if (_data.SiteFactions[site.Index] != faction) continue;
+            if (_data.FactionOfSite(site.Index) != faction) continue;
             if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
             if (strict && site.Town.Type is TownType.Village or TownType.PointOfInterest or TownType.Prison or TownType.SlaveCamp) continue;
 
@@ -781,7 +781,7 @@ public sealed partial class PopulationSystem : IStateHashed
         var all = new List<CampaignTown>();
         foreach (var site in _data.Sites)
         {
-            if (_data.SiteFactions[site.Index] != enemy) continue;
+            if (_data.FactionOfSite(site.Index) != enemy) continue;
             if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
 
             all.Add(CampaignTown.OfSite(site.Index));
@@ -826,7 +826,7 @@ public sealed partial class PopulationSystem : IStateHashed
         if (t.Site >= 0)
         {
             if (!_active.Contains(_data.Sites[t.Site].Zone)) return false;
-            if (PlayerFactionOf(world) is not (>= 0 and var player) || _data.SiteFactions[t.Site] != player)
+            if (PlayerFactionOf(world) is not (>= 0 and var player) || _data.FactionOfSite(t.Site) != player)
                 return true;
         }
 
@@ -983,7 +983,7 @@ public sealed partial class PopulationSystem : IStateHashed
         GatherLeader(world, m, c, inst, targetAt);
         if (inst.Men > inst.Required) return;
 
-        var towns = _data.Sites.Where(s => _data.SiteFactions[s.Index] == m.Faction)
+        var towns = _data.Sites.Where(s => _data.FactionOfSite(s.Index) == m.Faction)
             .OrderBy(s => Vector2.DistanceSquared(targetAt, SiteCentre(s.Index)))
             .ThenBy(s => s.Index)
             .Take(4)

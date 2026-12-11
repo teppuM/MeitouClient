@@ -436,8 +436,8 @@ public sealed partial class DialogueSystem
     bool HasIllegalItem(World world, Conversation c, CharacterId me, CharacterCold mc, CharacterId subject)
     {
         int faction =
-            Position(world, me) is { } at && TownAt(at) is >= 0 and var town && town < _data.SiteFactions.Count && _data.SiteFactions[town] >= 0
-            ? _data.SiteFactions[town] : mc.Faction;
+            Position(world, me) is { } at && TownAt(at) is >= 0 and var town && _data.FactionOfSite(town) is >= 0 and var owner
+            ? owner : mc.Faction;
         if (_illegalGoods.BannedBy(faction) is not { } culture) return false;
         bool found = false;
         foreach (var m in Known(world, me, subject))
@@ -510,7 +510,7 @@ public sealed partial class DialogueSystem
     {
         if (town.Site < 0) return world.Buildings.FindTown(town.PlayerTown) is { } built && built.Owner == world.Player.Faction;
 
-        return world.Player.Faction >= 0 && town.Site < _data.SiteFactions.Count && _data.SiteFactions[town.Site] == world.Player.Faction;
+        return world.Player.Faction >= 0 && _data.FactionOfSite(town.Site) == world.Player.Faction;
     }
 
     /// <summary>
@@ -655,7 +655,7 @@ public sealed partial class DialogueSystem
         float? best = null;
         for (int i = 0; i < _data.Sites.Count && i < _data.SiteFactions.Count; i++)
         {
-            if (_data.SiteFactions[i] != faction) continue;
+            if (_data.FactionOfSite(i) != faction) continue;
             float d = Vector2.Distance(new(at.X, at.Z), new(_data.Sites[i].Position.X, _data.Sites[i].Position.Z));
             if (best is null || d < best) best = d;
         }

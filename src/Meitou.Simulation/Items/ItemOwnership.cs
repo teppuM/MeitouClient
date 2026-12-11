@@ -35,7 +35,7 @@ internal static class ItemOwnership
         if (world.Player.Faction < 0) return false;
 
         var town = Ai.AiSystem.StatusTownAt(data, world, at, cold.StatusTown);
-        if (town.Site >= 0) return town.Site < data.SiteFactions.Count && data.SiteFactions[town.Site] == world.Player.Faction;
+        if (town.Site >= 0) return data.FactionOfSite(town.Site) == world.Player.Faction;
 
         return town.PlayerTown > 0 && world.Buildings.FindTown(town.PlayerTown) is { } built && built.Owner == world.Player.Faction;
     }

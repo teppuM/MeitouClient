@@ -185,7 +185,7 @@ public sealed class FactionDeeds(FactionRelations relations, PopulationData? dat
         if (data is not null && data.TownAt(world.Characters.Next[victim].Position) is >= 0 and var town)
         {
             if (v.SquadId >= 0 && world.Squads.Find(v.SquadId) is { Town: var home } && home == town) w = 1;
-            else if (town < data.SiteFactions.Count && data.SiteFactions[town] is >= 0 and var owner && Relations.Contains(owner)
+            else if (data.FactionOfSite(town) is >= 0 and var owner && Relations.Contains(owner)
                 && Relations.Contains(v.Faction)
                 && Relations.IsAlly(owner, v.Faction)) w = 0.6f;
         }

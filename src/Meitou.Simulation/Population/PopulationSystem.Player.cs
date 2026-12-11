@@ -41,8 +41,8 @@ public sealed partial class PopulationSystem
             var relations = FactionRelations.Build(data.Factions);
             relations.PlayerFaction = data.PlayerFaction;
             ApplyStartRelations(relations, start);
-            candidates = [.. data.Sites.Where(site => site.Town.Type is TownType.Town or TownType.Village && site.Index < data.SiteFactions.Count
-                && data.SiteFactions[site.Index] is var f and >= 0 && !data.Factions[f].NotReal
+            candidates = [.. data.Sites.Where(site => site.Town.Type is TownType.Town or TownType.Village
+                && data.FactionOfSite(site.Index) is var f and >= 0 && !data.Factions[f].NotReal
                 && data.Factions[f].FundamentalType != FundamentalType.Bandit
                 && relations.Get(f, data.PlayerFaction) > FactionRelations.HostileThreshold)];
         }

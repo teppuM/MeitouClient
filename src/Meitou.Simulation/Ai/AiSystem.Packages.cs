@@ -171,7 +171,7 @@ public sealed partial class AiSystem
         {
             var site = sites[i];
             if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
-            if (faction >= 0 && (site.Index >= data.SiteFactions.Count || data.SiteFactions[site.Index] != faction)) continue;
+            if (faction >= 0 && data.FactionOfSite(site.Index) != faction) continue;
 
             float d = Vector2.DistanceSquared(at, Flat(site.Position));
             if (d < bestD) (best, bestD) = (new PlacedTown(CampaignTown.OfSite(site.Index), Flat(site.Position), site.Town.Radius), d);

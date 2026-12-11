@@ -23,7 +23,7 @@ static class OwnerProbe
         int agree = 0, differ = 0, levelOnly = 0, players = 0, unsaved = 0;
         foreach (var site in data.Sites)
         {
-            int townFaction = site.Index < data.SiteFactions.Count ? data.SiteFactions[site.Index] : -1;
+            int townFaction = data.FactionOfSite(site.Index);
             foreach (var b in site.Buildings)
             {
                 string? id = saved?.GetValueOrDefault(b.Key)?.Strings.GetValueOrDefault(OwnerKey);

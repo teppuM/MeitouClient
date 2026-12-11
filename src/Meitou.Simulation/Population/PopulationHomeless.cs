@@ -400,7 +400,7 @@ public sealed partial class PopulationSystem
                     || WorldLayout.ZoneOf(s.Position.X, s.Position.Z) != target)
                     continue;
 
-                bool players = _data.PlayerFaction >= 0 && _data.SiteFactions[s.Index] == _data.PlayerFaction;
+                bool players = _data.PlayerFaction >= 0 && _data.FactionOfSite(s.Index) == _data.PlayerFaction;
                 if (Rng.Float(Roll()) >= (players ? 0.5f : 0.25f)) continue;
                 float w = players ? 1 : 0.2f;
                 total += w;
@@ -584,7 +584,7 @@ public sealed partial class PopulationSystem
 
         if (squad.Faction < 0) return null;
         var (minX, minZ, maxX, maxZ) = WeatherAreas.CellRect(zone.X, zone.Y);
-        if (NearestTown(new Vector2((minX + maxX) / 2, (minZ + maxZ) / 2), out _) is { } local && _data.SiteFactions[local.Index] == squad.Faction)
+        if (NearestTown(new Vector2((minX + maxX) / 2, (minZ + maxZ) / 2), out _) is { } local && _data.FactionOfSite(local.Index) == squad.Faction)
         {
             site = local.Index;
             return new Vector2(local.Position.X, local.Position.Z);
@@ -605,7 +605,7 @@ public sealed partial class PopulationSystem
         int townSite = -1;
         foreach (var s in _data.Sites)
         {
-            if (s.Town.Type is TownType.NestMarker or TownType.PointOfInterest or TownType.Null || _data.SiteFactions[s.Index] != faction) continue;
+            if (s.Town.Type is TownType.NestMarker or TownType.PointOfInterest or TownType.Null || _data.FactionOfSite(s.Index) != faction) continue;
 
             var p = new Vector2(s.Position.X, s.Position.Z);
             if (Vector2.Distance(at, p) is var d && d < town) (town, townAt, townSite) = (d, p, s.Index);
