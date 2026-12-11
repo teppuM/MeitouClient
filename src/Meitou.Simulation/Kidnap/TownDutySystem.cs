@@ -1255,7 +1255,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// grid, neither locked on nor a bag.
     /// </summary>
     static bool Loose(StorageFacts facts, Fixture f, ItemInstance item) =>
-        facts.Storage && f.Contents is not null && item.Section is "main" or "backpack_content" && !item.LockedOn && item.Contents is null;
+        facts.Storage && f.Contents is not null && item.IsLooseStack;
 
     /// <summary>
     /// Whether 184 Ditching loot's finder puts <paramref name="item"/> in the container (<c>FUN_14059b040</c> asks each candidate's slot

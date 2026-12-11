@@ -2824,7 +2824,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
         var token = put.Item;
         if (item is null || item.Record != token.Record || item.Section != token.Section || item.X != token.X || item.Y != token.Y
             || item.Quantity != token.Quantity || item.LockedOn ||
-            !InventoryCommands.IsMovableSection(item.Section) || item.Contents is not null && item.Section == "backpack_attach") return;
+            !InventoryCommands.IsMovableSection(item.Section) || item.IsWornBag) return;
         var owner = root.Items.Contains(item) ? root : root.Backpack?.Contents;
         if (owner is null) return;
 
@@ -2985,7 +2985,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// </summary>
     static bool PutInStorage(World world, Machine m, Inventory owner, ItemInstance item, PutInMachine put)
     {
-        if (m.Storage is not { } storage || m.Closed || item.Contents is not null && item.Section == "backpack_attach") return false;
+        if (m.Storage is not { } storage || m.Closed || item.IsWornBag) return false;
         if (m.Data.IsStorage && !m.Data.TakesByHand(item.Record, item.Type))
         {
             world.Post($"{ShownText.Record(m.Data.Id, m.Data.Name)} does not take {item.ShownName()}.");

@@ -171,7 +171,7 @@ sealed class QuickMoves(PopulationData? data)
         if (quick.Into == quick.Character || !table.TryResolveNext(quick.Into, out int t)
                 || table.Cold(t) is not { IsPlayer: true, Inventory: { } into } taker)
             return;
-        if (!InventoryCommands.IsMovableSection(item.Section) || item.Contents is not null && item.Section == "backpack_attach")
+        if (!InventoryCommands.IsMovableSection(item.Section) || item.IsWornBag)
             return;
         if (!ItemMoveReach.CharactersNear(data, world, source, t)) return;
         bool worn = InventoryCommands.IsEquipmentSection(item.Section);

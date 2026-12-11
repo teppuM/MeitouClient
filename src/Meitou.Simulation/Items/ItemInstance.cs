@@ -78,6 +78,16 @@ public sealed class ItemInstance
     /// </summary>
     public bool LockedOn => Lock is { EffectivelyLocked: true } && InventoryCommands.IsEquipmentSection(Section);
     /// <summary>
+    /// A loose stack in a character's grids: in <c>main</c> or <c>backpack_content</c>, not <see cref="LockedOn"/>, not a bag. The one way to ask it;
+    /// never write <c>Section is "main" or "backpack_content" &amp;&amp; !LockedOn &amp;&amp; Contents is null</c> inline.
+    /// </summary>
+    internal bool IsLooseStack => Section is "main" or "backpack_content" && !LockedOn && Contents is null;
+    /// <summary>
+    /// A worn bag: one with <see cref="Contents"/> in <c>backpack_attach</c>. The one way to ask it; never write
+    /// <c>Contents is not null &amp;&amp; Section == "backpack_attach"</c> inline.
+    /// </summary>
+    internal bool IsWornBag => Contents is not null && Section == "backpack_attach";
+    /// <summary>
     /// The material record (the save's <c>material sid</c>; a blueprint's research); empty: none.
     /// </summary>
     public string MaterialId { get; set; } = "";

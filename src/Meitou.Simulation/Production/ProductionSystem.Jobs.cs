@@ -1162,13 +1162,13 @@ public sealed partial class ProductionSystem
     /// A loose stack (not the character's own kit) the storage takes, room aside.
     /// </summary>
     static bool Accepted(Machine store, Items.ItemInstance item) =>
-        item.Section is "main" or "backpack_content" && !item.LockedOn && item.Contents is null && store.Data.Accepts(item.Record, item.Type);
+        item.IsLooseStack && store.Data.Accepts(item.Record, item.Type);
 
     /// <summary>
     /// A loose stack 184 Ditching loot puts in the storage (<see cref="Data.Gameplay.Construction.MachineData.TakesLoot"/>) with room for it.
     /// </summary>
     internal static bool StoresLoot(Machine store, Items.ItemInstance item) =>
-        item.Section is "main" or "backpack_content" && !item.LockedOn && item.Contents is null && store.Data.TakesLoot(item.Record, item.Type)
+        item.IsLooseStack && store.Data.TakesLoot(item.Record, item.Type)
             && store.Storage is { } grid && Fits(grid, item);
 
     /// <summary>

@@ -1763,7 +1763,7 @@ public sealed partial class CarrySystem(GameConstants constants, BodyOptions opt
         var table = world.Characters;
         var body = table.Cold(t)!;
         var item = looter.Inventory!.All().ElementAtOrDefault(put.Item.Index);
-        if (item is null || item.Contents is not null && item.Section == "backpack_attach") return;
+        if (item is null || item.IsWornBag) return;
         bool worn = InventoryCommands.IsEquipmentSection(item.Section);
         var token = put.Item;
         if (item.Record != token.Record || item.Section != token.Section || item.X != token.X || item.Y != token.Y
