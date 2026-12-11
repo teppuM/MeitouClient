@@ -110,7 +110,7 @@ sealed class BountyBook
     public static IReadOnlyList<BountyLine> Lines(CharacterCold c, long tick, float tickSeconds, int local = -1)
     {
         if (c.Bounties is not { Count: > 0 } ledger) return [];
-        double hoursPerTick = GameTime.HoursIn(tickSeconds);
+        double hoursPerTick = GameClockRate.HoursIn(tickSeconds);
         var lines = new List<BountyLine>(ledger.Count);
         foreach (var e in ledger.Entries)
         {

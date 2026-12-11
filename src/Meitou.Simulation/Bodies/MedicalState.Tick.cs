@@ -251,7 +251,7 @@ public sealed partial class MedicalState
     /// <summary>
     /// Game hours in one second of character time (the Verified 1200/11 s per game hour, <c>GameClock</c>).
     /// </summary>
-    public const float GameHoursPerSecond = GameTime.HoursPerSecondF;
+    public const float GameHoursPerSecond = GameClockRate.HoursPerSecondF;
 
     /// <summary>
     /// Steps the character by <paramref name="dt"/> seconds of character time (real seconds x game speed, <c>FUN_140652000</c> and what it calls;

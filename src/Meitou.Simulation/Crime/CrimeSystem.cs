@@ -393,7 +393,7 @@ public sealed partial class CrimeSystem(FactionRelations relations, CrimeSetting
     {
         var table = world.Characters;
         var next = table.Next;
-        double hoursPerTick = GameTime.HoursIn(world.TickSeconds);
+        double hoursPerTick = GameClockRate.HoursIn(world.TickSeconds);
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!next[s].Alive || !world.Turn(s, every) || table.Cold(s) is not { } c) continue;   // its turn (the far cadence, World.Turn)

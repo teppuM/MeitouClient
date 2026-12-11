@@ -210,7 +210,7 @@ public sealed record BuildingBuildData
     /// The progress per game second of one unit of build work: <c>build speed mult</c> / (1200/11) (docs/game/buildings-production.md "Construction
     /// state"). 0 or below completes a site at once.
     /// </summary>
-    public float Rate => BuildSpeedMult / GameTime.SecondsPerHourF;
+    public float Rate => BuildSpeedMult / GameClockRate.SecondsPerHourF;
 
     /// <summary>
     /// The build window's "Estimated build time" in game hours (docs/game/buildings-production.md "Construction tick", <b>Verified</b>): <c>materials

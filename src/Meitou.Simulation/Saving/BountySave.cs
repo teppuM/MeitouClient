@@ -30,7 +30,7 @@ public static class BountySave
     {
         if (state is null) return null;
 
-        double hoursPerTick = GameTime.HoursIn(tickSeconds);
+        double hoursPerTick = GameClockRate.HoursIn(tickSeconds);
         double now = HoursOf(clock);
         BountyLedger? ledger = null;
         for (int k = 0; state.Strings.TryGetValue($"bountyfac{k}", out var factionId); k++)
@@ -63,7 +63,7 @@ public static class BountySave
 
         if (ledger is null) return;
 
-        double hoursPerTick = GameTime.HoursIn(tickSeconds);
+        double hoursPerTick = GameClockRate.HoursIn(tickSeconds);
         double now = HoursOf(clock);
         int n = 0;
         foreach (var e in ledger.Entries)

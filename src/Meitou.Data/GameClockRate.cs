@@ -5,7 +5,7 @@ namespace Meitou.Data;
 /// game's 0.0091666... hours per second, SkyX's time multiplier). The one definition of it; never write <c>1200.0 / 11</c> or
 /// <c>11.0 / 1200.0</c> inline. Each spelling below keeps its own type and order of operations: they are not each other's reciprocals bit for bit.
 /// </summary>
-public static class GameTime
+public static class GameClockRate
 {
     /// <summary>
     /// Game seconds per game hour, 1200/11 in double.

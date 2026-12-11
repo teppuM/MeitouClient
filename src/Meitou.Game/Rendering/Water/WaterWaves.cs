@@ -15,7 +15,7 @@ public sealed class WaveSet
     /// <summary>
     /// Real seconds per game hour at game speed 1 (docs/game/game-loop.md "Day length").
     /// </summary>
-    public const double SecondsPerGameHour = GameTime.SecondsPerHour;
+    public const double SecondsPerGameHour = GameClockRate.SecondsPerHour;
 
     /// <summary>
     /// The shore waves: one every <see cref="BreakerPeriod"/> seconds on average (in sets of seven; the shader's waveCount, docs/render-water.md

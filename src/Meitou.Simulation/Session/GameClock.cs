@@ -14,7 +14,7 @@ public sealed class GameClock
     /// <summary>
     /// Game seconds per game hour (Verified: the game's 0.0091666... hours per second at speed 1).
     /// </summary>
-    public const double SecondsPerGameHour = GameTime.SecondsPerHour;
+    public const double SecondsPerGameHour = GameClockRate.SecondsPerHour;
     /// <summary>
     /// Hour of day a new game starts at (<c>FUN_140872e00</c>, docs/game/ui-screens.md "New game").
     /// </summary>
