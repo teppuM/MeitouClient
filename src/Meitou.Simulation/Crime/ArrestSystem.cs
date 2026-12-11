@@ -960,7 +960,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
         }
 
         if (gc.SquadId >= 0) world.SystemOf<Dialogue.DialogueSystem>()?.Memory.Flag(world, gc.SquadId, target, Dialogue.MemoryTag.TempEnemy);
-        if (gc.Medical is { } arms && !arms.ArmWorks(left: true) && !arms.ArmWorks(left: false))
+        if (!RowStates.HasOneWorkingArm(gc))
         {
             world.Bark(guard, Loc.Tr("My arm is broken!"));
             return;
@@ -1415,7 +1415,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
             return StripStep.TargetUp;
         }
 
-        if (gc.Medical is { } arms && !arms.ArmWorks(left: true) && !arms.ArmWorks(left: false)) return StripStep.GaveUp;
+        if (!RowStates.HasOneWorkingArm(gc)) return StripStep.GaveUp;
         if (gc.InCombat) return StripStep.Wait;
         if (!InStripReach(world, g, t))
         {

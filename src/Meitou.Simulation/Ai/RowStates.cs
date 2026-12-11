@@ -261,10 +261,11 @@ public static class RowStates
     internal static bool CarryingArmOk(CharacterCold cold) => cold.Medical is not { } carrier || Carrying.CarrySystem.LeftArmUsable(carrier);
 
     /// <summary>
-    /// 38 hasOneWorkingArm as the planner's switches and the building rows read it (the AI planner, the door and gate plans, the captive pick,
-    /// <see cref="Construction.ConstructionSystem.HasWorkingArm"/>): a character without a medical state passes, else either arm works
-    /// (<see cref="MedicalState.ArmWorks"/>). The other readings of 38 (first aid, production jobs, self preservation) differ on a missing medical
-    /// state, animals and awake, and stay apart until the original settles them.
+    /// 38 hasOneWorkingArm as Meitou's planner reads it (the AI planner, the door and gate plans, the captive pick, the arrest's broken-arm bark and
+    /// strip, <see cref="Construction.ConstructionSystem.HasWorkingArm"/>): a character without a medical state passes, else either arm works
+    /// (<see cref="MedicalState.ArmWorks"/>). The original's evaluator <c>FUN_140998470</c> (<b>Verified</b>, docs/game/ai-tasks.md "Arms") is
+    /// true for an animal, else false when knocked out or dead, else either arm works; <c>FirstAidSystem.HasWorkingArm</c> follows it. This reading
+    /// differs from it: it has no animal or awake rule.
     /// </summary>
     internal static bool HasOneWorkingArm(CharacterCold cold) =>
         cold.Medical is not { } arms || arms.ArmWorks(left: true) || arms.ArmWorks(left: false);

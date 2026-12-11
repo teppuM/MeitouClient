@@ -118,7 +118,7 @@ public static class CharacterFacts
 
     /// <summary>
     /// In deep water: the water state is <see cref="Speed.DeepWater"/> (<c>FUN_1405c7fd0</c>), wherever the character is held. The one way to read
-    /// it; never write <c>WaterState == 3</c> inline. <see cref="Swimming"/> is state 139, which also needs the character out of a bed or cage.
+    /// it; never test <c>WaterState == 3</c> inline. <see cref="Swimming"/> is state 139, which also needs the character out of a bed or cage.
     /// </summary>
     public static bool DeepWater(CharacterCold c) => c.WaterState == Speed.DeepWater;
 

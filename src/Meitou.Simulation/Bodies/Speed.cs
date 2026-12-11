@@ -88,8 +88,9 @@ public static class Speed
     public const float Crippled = 5, VoluntaryCrawl = 7;
 
     /// <summary>
-    /// The deep water state 3 of <see cref="WaterState"/>: the one name for it; never compare a water state with <c>3</c> inline
-    /// (<see cref="CharacterFacts.DeepWater"/>, <see cref="CharacterFacts.Swimming"/>).
+    /// The deep water state 3 of <see cref="WaterState"/>: the one name for it; never test "is deep" with a literal <c>3</c> inline
+    /// (<see cref="CharacterFacts.DeepWater"/>, <see cref="CharacterFacts.Swimming"/>). Tables that map every state to a value (water costs, water
+    /// areas) may switch on the numbers.
     /// </summary>
     public const int DeepWater = 3;
 
