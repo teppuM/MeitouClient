@@ -334,7 +334,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
         var table = world.Characters;
         if (!table.TryResolveNext(order.Target, out int led)) return;
 
-        foreach (var id in order.Characters.Count > 0 ? order.Characters : world.Player.Selection.ToArray())
+        foreach (var id in world.Player.OrSelection(order.Characters))
         {
             if (!table.TryResolveNext(id, out int s) || s == led
                 || table.Cold(s) is not { IsImprisoned: false, Medical.Incapacitated: false, CarriedBy.IsNone: true } cold)
@@ -470,7 +470,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
         if (!table.TryResolveNext(follow.Target, out int led)) return;
 
         var slots = new List<int>();
-        foreach (var id in follow.Characters.Count > 0 ? follow.Characters : world.Player.Selection.ToArray())
+        foreach (var id in world.Player.OrSelection(follow.Characters))
             if (table.TryResolveNext(id, out int s)) slots.Add(s);
 
         if (!follow.Guard && world.SystemOf<Player.PlayerSystem>() is null) Player.OrderGiver.AssignSpeedGroup(world, slots);

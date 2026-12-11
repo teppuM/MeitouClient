@@ -272,11 +272,6 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     public const float UpgradeProgressCap = 50, DowngradeProgressCap = 80;
 
     /// <summary>
-    /// The characters an order names, else the player's selection.
-    /// </summary>
-    static IReadOnlyList<CharacterId> Who(World world, IReadOnlyList<CharacterId> ids) => ids.Count > 0 ? ids : world.Player.Selection.ToArray();
-
-    /// <summary>
     /// Whether the player may order work on a site (the build verb, <c>FUN_1407a6bc0</c>, Verified): its own, and any other faction's that is
     /// unfinished and standing; a destroyed site of another faction has no menu. The order and the work test no owner in the original
     /// (docs/game/ui-input.md, Verified), so the work is as for an own site.
@@ -381,7 +376,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
                 RepairDoor(world, order, door);
                 break;
             case BuildOrder order:
-                OrderBuild(world, Who(world, order.Characters), Root(reg, reg.Find(order.Site)), order.Queued);
+                OrderBuild(world, world.Player.OrSelection(order.Characters), Root(reg, reg.Find(order.Site)), order.Queued);
                 break;
             case DismantleOrder order:
                 OrderDismantle(world, order);
@@ -556,7 +551,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
         if (door.Owner != world.Player.Faction || !DoorNeedsWork(door)) return;
 
         var table = world.Characters;
-        foreach (var id in Who(world, order.Characters))
+        foreach (var id in world.Player.OrSelection(order.Characters))
         {
             if (table.TryResolveNext(id, out int slot))
                 PlayerOrders.Give(world, slot, new OrderEntry(TaskType.Repair, this) { Site = door.Id }, order.Queued);
@@ -573,7 +568,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
         if (Root(reg, reg.Find(order.Site)) is not { LevelPlacement: null } site || site.Owner != world.Player.Faction) return;
 
         var table = world.Characters;
-        foreach (var id in Who(world, order.Characters))
+        foreach (var id in world.Player.OrSelection(order.Characters))
         {
             if (table.TryResolveNext(id, out int slot))
                 PlayerOrders.Give(world, slot, new OrderEntry(TaskType.Dismantle, this) { Site = site.Id }, order.Queued);

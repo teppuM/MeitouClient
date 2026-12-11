@@ -140,6 +140,12 @@ public sealed class PlayerState
     public List<CharacterId> Selection { get; } = [];
 
     /// <summary>
+    /// The characters a command names, else a copy of the selection: the one way a command picks who it orders; never write
+    /// <c>ids.Count > 0 ? ids : world.Player.Selection.ToArray()</c> inline.
+    /// </summary>
+    internal IReadOnlyList<CharacterId> OrSelection(IReadOnlyList<CharacterId> ids) => ids.Count > 0 ? ids : Selection.ToArray();
+
+    /// <summary>
     /// The key the next Group speed order, or move order that regroups, gives its characters' new speed group
     /// (<see cref="CharacterCold.SpeedGroup"/>). Runtime only, like the groups: not saved and not hashed.
     /// </summary>

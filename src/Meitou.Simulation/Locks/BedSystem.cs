@@ -141,11 +141,6 @@ public sealed class BedSystem(PopulationData data, BedSettings? settings = null)
     public void SetRentPaid(string bed, double hours) => _paid[bed] = hours;
 
     /// <summary>
-    /// The characters an order names, else the player's selection.
-    /// </summary>
-    static IReadOnlyList<CharacterId> Who(World world, IReadOnlyList<CharacterId> ids) => ids.Count > 0 ? ids : world.Player.Selection.ToArray();
-
-    /// <summary>
     /// The bed orders: use a bed, put someone in a bed.
     /// </summary>
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
@@ -160,7 +155,7 @@ public sealed class BedSystem(PopulationData data, BedSettings? settings = null)
                     // are refused there.
                     if (world.Fixtures.Find(use.Bed) is not { Kind: FixtureKind.Bed } bed) break;
                     var point = OrderEntry.AtBuilding(world, use, bed.Position);
-                    foreach (var id in Who(world, use.Characters))
+                    foreach (var id in world.Player.OrSelection(use.Characters))
                     {
                         if (table.TryResolveNext(id, out int s))
                             PlayerOrders.Give(world, s, new OrderEntry(TaskType.UseBed, this) { Site = bed.Id, TaskPoint = point }, use.Queued);
@@ -171,7 +166,7 @@ public sealed class BedSystem(PopulationData data, BedSettings? settings = null)
                     var putPoint = put.Bed is { } named && world.Fixtures.Find(named) is { } target
                         ? OrderEntry.AtBuilding(world, put, target.Position)
                         : default;
-                    foreach (var id in Who(world, put.Carriers))
+                    foreach (var id in world.Player.OrSelection(put.Carriers))
                     {
                         if (table.TryResolveNext(id, out int s) && table.Cold(s) is { Carrying.IsNone: false })
                         {
