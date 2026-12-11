@@ -1500,22 +1500,10 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     const float ShopNoCounterFactor = 0.4f;
 
     /// <summary>
-    /// The nearest town whose <see cref="TownData.Radius"/> holds a point (as the game's position lookup, <c>FUN_140928890</c>), -1 when none.
+    /// The nearest town whose <see cref="TownData.Radius"/> holds a point (the game's position lookup, <see cref="PopulationData.TownAt"/>), -1 when
+    /// none.
     /// </summary>
-    internal int TownAt(Vector3 p)
-    {
-        var at = Flat(p);
-        int best = -1;
-        float bestD = float.MaxValue;
-        for (int s = 0; s < data.Sites.Count; s++)
-        {
-            var site = data.Sites[s];
-            float r = site.Town.Radius, d = Vector2.DistanceSquared(at, Flat(site.Position));
-            if (d <= r * r && d < bestD) (best, bestD) = (s, d);
-        }
-
-        return best;
-    }
+    internal int TownAt(Vector3 p) => data.TownAt(p);
 
     /// <summary>
     /// The places of town <paramref name="site"/> (<see cref="TownPlaceIndex.Of"/>).
