@@ -4,6 +4,7 @@ using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 
@@ -139,11 +140,6 @@ public sealed partial class LockSystem
             break;
         }
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// Rebuilds a character's fighter and look after its worn kit changed (null: headless worlds without data, nothing to rebuild).

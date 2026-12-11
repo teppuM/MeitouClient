@@ -8,6 +8,7 @@ using Meitou.Simulation.Construction;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Navigation;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 
@@ -604,11 +605,6 @@ internal sealed class AssaultGoals(LockSystem locks)
     /// </summary>
     static bool IsIgnored(World world, CharacterCold cold, string? id)
         => id is not null && cold.IsIgnored(new IgnoreKey(id, default), world.Tick);
-
-    /// <summary>
-    /// Flat (X, Z) coordinates of a 3D point.
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     #endregion
 

@@ -4,6 +4,7 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Items;
 
@@ -323,9 +324,4 @@ public sealed class PickUps : ITaskHandler, IOrderOwner
         Items.FeedSystem.HoldInMouth(world, slot, cold, item.Item, item.Fall?.SkinTone ?? default);
         world.EmitSound(SoundKind.PickedUp, slot, world.Characters.Next[slot].Position);
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 }

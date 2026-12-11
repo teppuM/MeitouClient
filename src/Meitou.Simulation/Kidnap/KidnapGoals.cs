@@ -8,6 +8,7 @@ using Meitou.Simulation.Factions;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Kidnap;
 
@@ -172,11 +173,6 @@ internal sealed class KidnapGoals(KidnapSystem kidnap, CarrySystem carry, Popula
     /// The pick of the asker; null for none or another character's.
     /// </summary>
     Pick? PickOf(in DutyAsk ask) => _picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id ? pick : null;
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     #endregion
 

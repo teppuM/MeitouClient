@@ -1,5 +1,6 @@
 using System.Numerics;
 using Meitou.Simulation.Factions;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Population;
 
@@ -102,9 +103,4 @@ public sealed class MapSquads
 
         return null;
     }
-
-    /// <summary>
-    /// A world point's X and Z.
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 }

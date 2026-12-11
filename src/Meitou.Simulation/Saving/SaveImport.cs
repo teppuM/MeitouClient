@@ -5,6 +5,7 @@ using Meitou.Data.Save;
 using Meitou.Data.World;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Saving;
 
@@ -403,11 +404,6 @@ public static class SaveImport
 
         return removed;
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 v) => new(v.X, v.Z);
 
     /// <summary>
     /// The placed towns the save has no state of (a town its mod list lacked when it was made). Taken before the towns are filtered, so a state the

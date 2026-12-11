@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Items;
 
@@ -302,9 +303,4 @@ public static class ContainerAccess
         cold = c;
         return f;
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 }

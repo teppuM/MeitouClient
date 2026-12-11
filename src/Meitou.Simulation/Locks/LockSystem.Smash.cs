@@ -4,6 +4,7 @@ using Meitou.Simulation.Combat;
 using Meitou.Simulation.Construction;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Navigation;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 

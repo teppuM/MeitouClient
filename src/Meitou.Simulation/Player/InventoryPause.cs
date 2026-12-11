@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Movement;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Player;
 
@@ -124,11 +125,6 @@ public static class InventoryPause
     /// </summary>
     static bool InCombat(CharacterTable table, int slot) =>
         table.Cold(slot)!.InCombat || table.Next[slot].Task == (byte)CharacterTask.Attack;
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     #endregion
 }

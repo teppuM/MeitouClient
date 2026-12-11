@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Data;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 

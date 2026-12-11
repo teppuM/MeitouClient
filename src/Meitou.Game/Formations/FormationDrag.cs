@@ -1,6 +1,7 @@
 using System.Numerics;
 using Meitou.Simulation;
 using Meitou.Simulation.Movement.Formations;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Game.Formations;
 
@@ -219,11 +220,6 @@ public sealed class FormationDrag
         var wanted = new Vector2(drag.Y, -drag.X);   // screen y grows downward: (1, 0) turns to (0, -1), up the screen
         return Vector2.Dot(ahead - at, wanted) >= 0 ? normal : -normal;
     }
-
-    /// <summary>
-    /// A ground point's place on the plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// A plane place at the height of the line from <paramref name="from"/> to <paramref name="to"/> where it is nearest (the order's height is

@@ -6,6 +6,7 @@ using Meitou.Simulation.Construction;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Navigation;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Ai;
 
@@ -196,11 +197,6 @@ public static class TownExit
 
         return Flat(outer) + Vector2.Normalize(way) * Offset;
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// Step 3 of the status-town lookup (<c>FUN_1405a51e0</c>, <b>Verified</b> by disassembly; docs/game/carry-loot.md "The status town"): for a

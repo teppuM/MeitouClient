@@ -1,4 +1,5 @@
 using System.Numerics;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Navigation;
 
@@ -127,9 +128,4 @@ internal readonly struct NavPortalRun(IReadOnlyList<Vector3> vertices, IReadOnly
     /// Whether two points share X and Z.
     /// </summary>
     static bool SameXz(Vector3 a, Vector3 b) => a.X == b.X && a.Z == b.Z;
-
-    /// <summary>
-    /// A point's X and Z.
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 }

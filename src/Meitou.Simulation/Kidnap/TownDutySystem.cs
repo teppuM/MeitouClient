@@ -12,6 +12,7 @@ using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Kidnap;
 
@@ -331,11 +332,6 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
         _goalDuties?.Done(world, g, d.Chosen);
         Goals.LookAgain(world, g);
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// Hashes the errands, the refusals, the food waits, the lifts given up and the town goals' picks (only while there are any).

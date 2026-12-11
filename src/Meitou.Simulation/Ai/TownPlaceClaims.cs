@@ -4,6 +4,7 @@ using Meitou.Data.World;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Ai;
 
@@ -36,11 +37,6 @@ sealed class TownPlaceClaims(PopulationData data)
         ReservePosts(world);
         ReserveGatePosts(world);
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// The list a member plans with, as its think's: its master squad's Slave AI Goals when it obeys one (<see cref="AiSystem.ObeyedRoles"/>), else

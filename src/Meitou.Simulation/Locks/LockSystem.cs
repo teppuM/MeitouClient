@@ -4,6 +4,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 

@@ -6,6 +6,7 @@ using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Kidnap;
 using Meitou.Simulation.Perception;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Ai;
 

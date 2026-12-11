@@ -4,6 +4,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Movement;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 
@@ -262,9 +263,4 @@ sealed class DoorPlan : IPlanWorld
         float reach = (n.Flags & (ushort)MoveFlags.AnyPath) == 0 ? DoorReach * 2 : DoorReach;
         return Vector2.Distance(Flat(n.Position), Flat(spot.Centre)) < reach && MathF.Abs(n.Position.Y - spot.Foot) <= DoorHeight;
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 }

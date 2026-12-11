@@ -2,6 +2,7 @@ using System.Numerics;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Locks;
+using static Meitou.Simulation.Planar;
 
 /// <summary>
 /// The <c>gates</c> mode of <c>meitou-tools probe</c>: every squad guarding a gate near the leader, every interval ticks: the gate, its leaf, the
@@ -52,11 +53,6 @@ static class GateProbe
                 + $"townPost={(mind.TownPost is { } tp ? Fmt(tp.Spot.Position) : "-")}");
         }
     }
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// A point rounded to whole units.

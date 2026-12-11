@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay.Ai;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 
@@ -540,11 +541,6 @@ internal sealed class WardenGoals(LockSystem locks)
     /// Whether <paramref name="at"/> lies within <paramref name="reach"/> of <paramref name="spot"/> on the ground plane.
     /// </summary>
     static bool Near(Vector3 at, Vector2 spot, float reach) => Vector2.DistanceSquared(Flat(at), spot) <= reach * reach;
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     #endregion
 

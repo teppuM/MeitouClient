@@ -6,6 +6,7 @@ using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Movement;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Ai;
 

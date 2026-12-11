@@ -10,6 +10,7 @@ using Meitou.Simulation.Movement;
 using Meitou.Simulation.Perception;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Ai;
 
@@ -3715,11 +3716,6 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// How far above or below a spot's floor a character may stand and still be at it (units).
     /// </summary>
     internal const float FloorSlack = 6;
-
-    /// <summary>
-    /// A point on the ground plane (X, Z).
-    /// </summary>
-    static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
 
     /// <summary>
     /// Where 200 Task_LeaveBuilding walks (docs/game/ai-tasks.md): A + (A − B) × 1.1 of the building's first door with a known leaf, A and B its

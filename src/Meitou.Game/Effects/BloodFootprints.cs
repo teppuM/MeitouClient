@@ -4,6 +4,7 @@ using Meitou.Data.Fcs;
 using Meitou.Data.World;
 using Meitou.Simulation;
 using Meitou.Simulation.Bodies;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Game.Effects;
 
@@ -101,7 +102,7 @@ sealed class BloodFootprints(GameHost host)
         if (!Walks(actor, out _)) return false;
         if (_trails.TryGetValue(actor.Id, out var trail) && (Wet(trail.Left, _now) || Wet(trail.RightSole, _now))) return true;
 
-        return HasNearbyDecals(store, Xz(actor.Position));
+        return HasNearbyDecals(store, Flat(actor.Position));
     }
 
     /// <summary>
@@ -123,12 +124,12 @@ sealed class BloodFootprints(GameHost host)
         if (snapshot.Tick == _tick) return;
         _tick = snapshot.Tick;
 
-        var focus = Xz(host.Camera.Target);
+        var focus = Flat(host.Camera.Target);
         double now = _now = _tick * (double)host.Session.World.TickSeconds;
         foreach (var actor in snapshot.Characters)
         {
             if (!Walks(actor, out _)) continue;
-            var here = Xz(actor.Position);
+            var here = Flat(actor.Position);
             if (Vector2.DistanceSquared(focus, here) > Range * Range) continue;
 
             bool inDecalCell = HasNearbyDecals(store, here);
@@ -158,7 +159,7 @@ sealed class BloodFootprints(GameHost host)
 
         if (!_trails.TryGetValue(step.Actor.Id, out var trail))
         {
-            if (!HasNearbyDecals(store, Xz(step.At))) return;
+            if (!HasNearbyDecals(store, Flat(step.At))) return;
             _trails.Add(step.Actor.Id, trail = new Trail(step.Actor.Position) { Seen = _tick });
         }
 
@@ -215,7 +216,7 @@ sealed class BloodFootprints(GameHost host)
     {
         var from = trail.Position;
         trail.Position = actor.Position;
-        if (Xz(actor.Position - from).Length() > MaxMovement || MathF.Abs(actor.Position.Y - from.Y) > MaxMovement)
+        if (Flat(actor.Position - from).Length() > MaxMovement || MathF.Abs(actor.Position.Y - from.Y) > MaxMovement)
             trail.Left = trail.RightSole = default;
     }
 
@@ -226,7 +227,7 @@ sealed class BloodFootprints(GameHost host)
         TerrainDecalStore store, Trail trail, bool right, Vector3 at, Vector2 across, CharacterPart? boot, CharacterAppearance look, double now)
     {
         ref Sole sole = ref (right ? ref trail.RightSole : ref trail.Left);
-        var point = Xz(at);
+        var point = Flat(at);
         if (!OnTerrain(at))
         {
             if (at.Y < WorldWater.Height + .5f) sole = default;
@@ -307,9 +308,4 @@ sealed class BloodFootprints(GameHost host)
         float v = (delta.X * cos - delta.Y * sin) / height;
         return u * u + v * v <= 1;
     }
-
-    /// <summary>
-    /// A ground position in the X/Z plane.
-    /// </summary>
-    static Vector2 Xz(Vector3 at) => new(at.X, at.Z);
 }

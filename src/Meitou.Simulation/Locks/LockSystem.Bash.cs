@@ -6,6 +6,7 @@ using Meitou.Data.Gameplay.Combat;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Combat;
 using Meitou.Simulation.Movement;
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Locks;
 

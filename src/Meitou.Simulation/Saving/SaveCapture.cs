@@ -13,6 +13,7 @@ using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using SquadMemoryData = Meitou.Simulation.Dialogue.SquadMemoryData;
 using FreshMember = (Meitou.Simulation.CharacterCold Cold, System.Numerics.Vector3 Position, float Yaw, Meitou.Simulation.CharacterId Id, bool Leader);
+using static Meitou.Simulation.Planar;
 
 namespace Meitou.Simulation.Saving;
 
@@ -2249,11 +2250,6 @@ public static partial class SaveCapture
 
         return every.Count == 0 || every.Contains(squad.Leader) ? squad.Leader : every[0];
     }
-
-    /// <summary>
-    /// A world point's X and Z.
-    /// </summary>
-    static Vector2 Flat(Vector3 at) => new(at.X, at.Z);
 
     /// <summary>
     /// The handle a platoon's <c>homebuilding</c> names a town building by: its state's <c>handle</c> when the save's zone file holds the building,
