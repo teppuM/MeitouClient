@@ -1667,7 +1667,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
 
         foreach (var door in world.Fixtures.DoorsByBuilding[inside])
         {
-            if (door.Lock is not { EffectivelyLocked: true } || door.DoorBroken) return null;   // a way in
+            if (!door.LockedShut) return null;   // a way in
             if (door.Spot is not { } spot) continue;
 
             float d = Vector3.DistanceSquared(spot.Centre, at);

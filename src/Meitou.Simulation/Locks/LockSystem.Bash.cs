@@ -212,7 +212,7 @@ public sealed partial class LockSystem
     /// #645) is not opened to fight it (engine choice; the original's planner is not known to make this exception, <b>Unknown</b>).
     /// </summary>
     static bool UnlocksOwn(Fixture door, CharacterCold c, CharacterCold? target) =>
-        !c.BashOrdered && !door.DoorBroken && door.Owner >= 0 && door.Owner == c.Faction && door.Lock is { EffectivelyLocked: true }
+        !c.BashOrdered && door.Owner >= 0 && door.Owner == c.Faction && door.LockedShut
         && target?.Fighter?.IsAnimal != true;
 
     /// <summary>

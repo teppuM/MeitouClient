@@ -1657,7 +1657,7 @@ public sealed partial class FixtureRegistry
     /// A door blocks paths while it is whole, effectively locked and below the navigation opening threshold.
     /// </summary>
     static bool BlocksPaths(Fixture door) =>
-        !door.DoorBroken && door.OpenAmount < DoorLeaf.NavOpen && door.Lock is { EffectivelyLocked: true };
+        door.LockedShut && door.OpenAmount < DoorLeaf.NavOpen;
 
     /// <summary>
     /// The building has doors and all of them are locked (effectively or not; a broken one counts as open). Night rounds test this, not

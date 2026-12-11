@@ -223,7 +223,7 @@ public sealed partial class LockSystem
     {
         if (world.Fixtures.Find(order.Door) is not { Kind: FixtureKind.Door, DoorBroken: false } door) return;
         var table = world.Characters;
-        bool barred = door.Lock is { EffectivelyLocked: true } && door.Motion == DoorMotion.Closed && door.Owner != world.Player.Faction;
+        bool barred = BarredToPlayer(world, door);
         var row = barred && order.PickLock ? TaskType.PickLock : door.Motion is DoorMotion.Open or DoorMotion.Opening ? TaskType.CloseDoor
                 : TaskType.OpenDoor;
         var point = DoorPoint(world, order, door, barred);
@@ -238,6 +238,13 @@ public sealed partial class LockSystem
 
         if (given && barred && !order.PickLock) world.Post("Hold down the ALT key to pick the lock.");
     }
+
+    /// <summary>
+    /// A door barred to the player: effectively locked, closed and not the player's faction's, so a player order only walks to it, or picks it
+    /// with Alt. The one way to ask it; never write the three terms inline. A broken door is the caller's to rule out.
+    /// </summary>
+    static bool BarredToPlayer(World world, Fixture door) =>
+        door.Lock is { EffectivelyLocked: true } && door.Motion == DoorMotion.Closed && door.Owner != world.Player.Faction;
 
     /// <summary>
     /// The lock-door order: the nearest player character able to locks or unlocks a door or cage the player owns.

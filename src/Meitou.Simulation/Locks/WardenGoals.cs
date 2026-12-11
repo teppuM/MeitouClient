@@ -220,7 +220,7 @@ internal sealed class WardenGoals(LockSystem locks)
     /// <summary>
     /// A door the lock-up finder takes: its lock not effectively locked (unset, broken or below level 1), or the door open or broken.
     /// </summary>
-    static bool NeedsLock(Fixture door) => door.Lock is not { EffectivelyLocked: true } || door.DoorBroken || door.Motion == DoorMotion.Open;
+    static bool NeedsLock(Fixture door) => !door.LockedShut || door.Motion == DoorMotion.Open;
 
     /// <summary>
     /// A door the opening-up finder takes: neither broken nor open.

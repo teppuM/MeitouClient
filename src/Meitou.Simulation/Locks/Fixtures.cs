@@ -401,6 +401,12 @@ public sealed class Fixture
     /// </summary>
     public bool DoorBroken { get; set; }
     /// <summary>
+    /// A door locked shut: its lock effectively locked (<see cref="LockState.EffectivelyLocked"/>) and the door not broken. A broken door's lock is
+    /// not marked broken (<see cref="LockState.OwnerBroken"/> is set for machines only), so a smashed door counts as unlocked only through this.
+    /// The one way to ask it; never write <c>Lock is { EffectivelyLocked: true } &amp;&amp; !DoorBroken</c> inline.
+    /// </summary>
+    internal bool LockedShut => Lock is { EffectivelyLocked: true } && !DoorBroken;
+    /// <summary>
     /// Doors: the door's gate code (DoorStuff <c>+0x378</c>, saved as <c>gatecode</c>; docs/game/pathfinding.md "Gate codes"): 0 for a new door, -1
     /// once restored from a building state (the loader sets it and does not read the key, <c>FUN_1402a06a0</c>), a gate's first code once a gate-code
     /// pass applied. Derived like a path: not hashed.

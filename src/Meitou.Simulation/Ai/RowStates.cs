@@ -243,7 +243,7 @@ public static class RowStates
     {
         if (target.Site is null || world.Fixtures.Find(target.Site) is not { } fixture) return false;
 
-        return fixture.Lock is { EffectivelyLocked: true } && !fixture.DoorBroken;
+        return fixture.LockedShut;
     }
 
     /// <summary>
