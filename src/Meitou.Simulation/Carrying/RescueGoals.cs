@@ -62,8 +62,8 @@ internal sealed class RescueGoals
             mind.BedRescueNote = LookForBody(world, carry, s, cold, taken, ref down);
         }
 
-        Prune(table, _bodies);
-        Prune(table, _leaders);
+        SlotPicks.Prune(table, _bodies, p => p.Id);
+        SlotPicks.Prune(table, _leaders, p => p.Id);
     }
 
     /// <summary>
@@ -108,20 +108,6 @@ internal sealed class RescueGoals
 
         _bodies[slot] = new Pick(table.IdOf(slot), table.IdOf(body), table.Next[body].Position);
         return BedRescueNote.NotChosen;
-    }
-
-    /// <summary>
-    /// Drops the picks of slots that no longer hold the character that looked.
-    /// </summary>
-    static void Prune(CharacterTable table, SortedDictionary<int, Pick> picks)
-    {
-        List<int>? stale = null;
-        foreach (var (slot, pick) in picks)
-        {
-            if (!table.TryResolveNext(pick.Id, out int at) || at != slot) (stale ??= []).Add(slot);
-        }
-
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
     }
 
     #endregion
@@ -224,23 +210,13 @@ internal sealed class RescueGoals
     bool Start(World world, CarrySystem carry, in DutyAsk ask, IReadOnlyList<PlanStep> plan)
     {
         var table = world.Characters;
-        if (PlanTargetOf(plan) is not { Character: { } body } target || !table.TryResolveNext(body, out int b)) return false;
+        if (PlanStep.FirstFound(plan) is not { Character: { } body } target || !table.TryResolveNext(body, out int b)) return false;
         if (table.Cold(b) is not { Medical.Dead: false } victim || !CarrySystem.CanBeLifted(victim) || CarrySystem.Lifting(table).Contains(b))
             return false;
         if (!carry.BeginPickUp(world, ask.Slot, body, CharacterTask.Idle, source: TaskSource.Goal, row: ask.Type)) return false;
 
         _acting[ask.Slot] = new ActOut(ask.Id, ask.Type, body, target.Position);
         return true;
-    }
-
-    /// <summary>
-    /// The plan's first found target (the body, carried down from the goal's finder).
-    /// </summary>
-    static PlanTarget? PlanTargetOf(IReadOnlyList<PlanStep> plan)
-    {
-        foreach (var step in plan)
-            if (step.Target.Kind == PlanTarget.Found) return step.Target;
-        return null;
     }
 
     /// <summary>

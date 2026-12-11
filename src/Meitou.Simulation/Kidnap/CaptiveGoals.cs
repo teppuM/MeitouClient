@@ -127,7 +127,7 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
         for (int s = 0; s < table.HighWater; s++)
             if (world.Turn(s, every) || table.Cold(s)?.Ai is { CommitEnded: true }) LookAt(world, s);
 
-        foreach (var picks in _picks) Prune(table, picks);
+        foreach (var picks in _picks) SlotPicks.Prune(table, picks, p => p.Id);
     }
 
     /// <summary>
@@ -232,22 +232,10 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
     }
 
     /// <summary>
-    /// Drops the picks of slots that no longer hold the character that looked.
-    /// </summary>
-    static void Prune(CharacterTable table, SortedDictionary<int, Pick> picks)
-    {
-        List<int>? stale = null;
-        foreach (var (slot, pick) in picks)
-            if (!table.TryResolveNext(pick.Id, out int at) || at != slot) (stale ??= []).Add(slot);
-
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
-    }
-
-    /// <summary>
     /// The asker's pick for its goal; null for none or another character's.
     /// </summary>
     Pick? PickOf(in DutyAsk ask) =>
-        IndexOfType[(int)ask.Type] is >= 0 and var k && _picks[k].TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id ? pick : null;
+        IndexOfType[(int)ask.Type] is >= 0 and var k ? SlotPicks.PickOf(_picks[k], ask, p => p.Id) : null;
 
     /// <summary>
     /// Adds the picks to the state hash, only while there are any; 259's (<see cref="Types"/>' last) only while it has some, as no base race lists it
@@ -697,21 +685,11 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
     /// </summary>
     bool Start(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan)
     {
-        var target = ask.Target.IsNone ? PlanTargetOf(plan) : ask.Target;
+        var target = ask.Target.IsNone ? PlanStep.FirstFound(plan) ?? default(PlanTarget) : ask.Target;
         if (world.Characters.Cold(ask.Slot) is not { } cold || JobFor(world, ask, cold, target) is not { } job) return false;
 
         captives.Begin(world, job);
         return true;
-    }
-
-    /// <summary>
-    /// The finder's target in the plan (the first step on one; none without).
-    /// </summary>
-    static PlanTarget PlanTargetOf(IReadOnlyList<PlanStep> plan)
-    {
-        foreach (var step in plan)
-            if (step.Target.Kind == PlanTarget.Found) return step.Target;
-        return default;
     }
 
     /// <summary>

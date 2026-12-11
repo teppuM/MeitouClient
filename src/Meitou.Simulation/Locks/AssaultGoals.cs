@@ -67,7 +67,7 @@ internal sealed class AssaultGoals(LockSystem locks)
         for (int s = 0; s < table.HighWater; s++)
             if (world.Turn(s, WardenGoals.LookEveryTicks)) LookAt(world, s);
 
-        Prune(table, _picks);
+        SlotPicks.Prune(table, _picks, p => p.Id);
     }
 
     /// <summary>
@@ -95,18 +95,6 @@ internal sealed class AssaultGoals(LockSystem locks)
     {
         if (target.IsNone) picks.Remove(slot);
         else picks[slot] = new Pick(id, target);
-    }
-
-    /// <summary>
-    /// Drops slots whose owner has changed or died.
-    /// </summary>
-    static void Prune(CharacterTable table, SortedDictionary<int, Pick> picks)
-    {
-        List<int>? stale = null;
-        foreach (var (slot, pick) in picks)
-            if (!table.TryResolveNext(pick.Id, out int at) || at != slot) (stale ??= []).Add(slot);
-
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
     }
 
     /// <summary>
@@ -447,15 +435,7 @@ internal sealed class AssaultGoals(LockSystem locks)
     /// <summary>
     /// Extracts the gate/wall target from the plan (prefers 272's target, else the first found target).
     /// </summary>
-    static PlanTarget? PlanTargetOf(IReadOnlyList<PlanStep> plan)
-    {
-        foreach (var step in plan)
-            if (step.Type == TaskType.SmashBuilding && step.Target.Kind == PlanTarget.Found) return step.Target;
-        foreach (var step in plan)
-            if (step.Target.Kind == PlanTarget.Found) return step.Target;
-
-        return null;
-    }
+    static PlanTarget? PlanTargetOf(IReadOnlyList<PlanStep> plan) => PlanStep.FirstFound(plan, TaskType.SmashBuilding) ?? PlanStep.FirstFound(plan);
 
     /// <summary>
     /// Ends 270's hold on <paramref name="slot"/> and clears any errand bash left running on it.

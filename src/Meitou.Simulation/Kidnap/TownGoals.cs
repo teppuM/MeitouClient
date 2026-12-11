@@ -325,40 +325,18 @@ internal sealed class TownGoals(TownDutySystem owner)
     /// </summary>
     void PruneAll(CharacterTable table)
     {
-        Prune(table, _intruders, p => p.Id);
-        Prune(table, _guests, p => p.Id);
-        Prune(table, _corpses, p => p.Id);
-        Prune(table, _disposals, p => p.Id);
-        Prune(table, _loads, p => p.Id);
-        Prune(table, _food, p => p.Id);
-        Prune(table, _loot, p => p.Id);
-        Prune(table, _stash, p => p.Id);
-        Prune(table, _prisoners, p => p.Id);
-        Prune(table, _strangers, p => p.Id);
-        Prune(table, _raids, p => p.Id);
+        SlotPicks.Prune(table, _intruders, p => p.Id);
+        SlotPicks.Prune(table, _guests, p => p.Id);
+        SlotPicks.Prune(table, _corpses, p => p.Id);
+        SlotPicks.Prune(table, _disposals, p => p.Id);
+        SlotPicks.Prune(table, _loads, p => p.Id);
+        SlotPicks.Prune(table, _food, p => p.Id);
+        SlotPicks.Prune(table, _loot, p => p.Id);
+        SlotPicks.Prune(table, _stash, p => p.Id);
+        SlotPicks.Prune(table, _prisoners, p => p.Id);
+        SlotPicks.Prune(table, _strangers, p => p.Id);
+        SlotPicks.Prune(table, _raids, p => p.Id);
     }
-
-    /// <summary>
-    /// Drops the picks in <paramref name="picks"/> whose looker no longer stands in their slot.
-    /// </summary>
-    static void Prune<T>(CharacterTable table, SortedDictionary<int, T> picks, Func<T, CharacterId> looker)
-    {
-        if (picks.Count == 0) return;
-
-        List<int>? stale = null;
-        foreach (var (slot, pick) in picks)
-        {
-            if (!table.TryResolveNext(looker(pick), out int at) || at != slot) (stale ??= []).Add(slot);
-        }
-
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
-    }
-
-    /// <summary>
-    /// The asker's pick in <paramref name="picks"/>; null for none or another character's.
-    /// </summary>
-    static T? PickOf<T>(SortedDictionary<int, T> picks, in DutyAsk ask, Func<T, CharacterId> looker) where T : struct =>
-        picks.TryGetValue(ask.Slot, out var pick) && looker(pick) == ask.Id ? pick : null;
 
     /// <summary>
     /// Adds the picks to the state hash, only while there are any.
@@ -569,7 +547,7 @@ internal sealed class TownGoals(TownDutySystem owner)
     /// The asker's carried body pick while it still carries that body, or null.
     /// </summary>
     LoadPick? Load(World world, in DutyAsk ask) =>
-        PickOf(_loads, ask, p => p.Id) is { } load && world.Characters.Cold(ask.Slot)?.Carrying == load.Body ? load : null;
+        SlotPicks.PickOf(_loads, ask, p => p.Id) is { } load && world.Characters.Cold(ask.Slot)?.Carrying == load.Body ? load : null;
 
     /// <summary>
     /// The target of a found character pick (none without a body).
@@ -637,14 +615,14 @@ internal sealed class TownGoals(TownDutySystem owner)
             float lift = LiftDesire(world, ask, goals.Held(ask) is not null);
             if (ask.Type == TaskType.PickupIntruders || lift <= 0) return lift;
 
-            return PickOf(picks, ask, p => p.Id) is { TownLets: true } ? lift : 0;
+            return SlotPicks.PickOf(picks, ask, p => p.Id) is { TownLets: true } ? lift : 0;
         }
 
         /// <summary>
         /// Whether the member has somewhere to take a lifted corpse: a usable free disposal for 137, or another carried-corpse goal (281, 224, 274).
         /// </summary>
         bool HasCorpseDestination(World world, in DutyAsk ask) =>
-            PickOf(goals._disposals, ask, p => p.Id) is not null
+            SlotPicks.PickOf(goals._disposals, ask, p => p.Id) is not null
             || AiSystem.WeighsGoal(world, ask.Slot, TaskType.FindCageAndPutDeadguyIn)
             || AiSystem.WeighsGoal(world, ask.Slot, TaskType.TakeIntruderOutside)
             || AiSystem.WeighsGoal(world, ask.Slot, TaskType.TakeIntruderOutsideTown);
@@ -652,7 +630,8 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// <summary>
         /// The body the goal's finder gives (273 <c>FUN_14099c250</c>, 223 <c>FUN_14099c110</c>, 138 <see cref="CorpseDisposal.FindCorpse"/>).
         /// </summary>
-        public float Find(World world, in DutyAsk ask, out PlanTarget target) => goals.Find(ask, TargetOf(PickOf(picks, ask, p => p.Id)), out target);
+        public float Find(World world, in DutyAsk ask, out PlanTarget target) =>
+            goals.Find(ask, TargetOf(SlotPicks.PickOf(picks, ask, p => p.Id)), out target);
 
         /// <summary>
         /// The body's states (<see cref="LiftState"/>).
@@ -699,9 +678,9 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// </summary>
         public float Find(World world, in DutyAsk ask, out PlanTarget target)
         {
-            if (ask.Row == TaskType.FindADeadGuy) return goals.Find(ask, TargetOf(PickOf(goals._corpses, ask, p => p.Id)), out target);
+            if (ask.Row == TaskType.FindADeadGuy) return goals.Find(ask, TargetOf(SlotPicks.PickOf(goals._corpses, ask, p => p.Id)), out target);
 
-            var picked = PickOf(goals._disposals, ask, p => p.Id) is { } d ? PlanTarget.OfPlace(d.Machine.Position) : default;
+            var picked = SlotPicks.PickOf(goals._disposals, ask, p => p.Id) is { } d ? PlanTarget.OfPlace(d.Machine.Position) : default;
             return goals.Find(ask, picked, out target);
         }
 
@@ -711,7 +690,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         public bool? State(World world, in DutyAsk ask, StateType state)
         {
             if (ask.Target is { Kind: PlanTarget.Found, Character: null } && state is StateType.IsAtLocation)
-                return AtBuilding(world, ask, disposal: goals.Held(ask)?.Machine ?? PickOf(goals._disposals, ask, p => p.Id)?.Machine);
+                return AtBuilding(world, ask, disposal: goals.Held(ask)?.Machine ?? SlotPicks.PickOf(goals._disposals, ask, p => p.Id)?.Machine);
 
             return goals.LiftState(world, ask, state);
         }
@@ -720,7 +699,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// Walks the carried corpse to the disposal, or lifts the plan's corpse (<see cref="TownDutySystem.StartDisposal"/>).
         /// </summary>
         public bool Start(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan) =>
-            goals.Owner.StartDisposal(world, ask, plan, PickOf(goals._disposals, ask, p => p.Id)?.Machine);
+            goals.Owner.StartDisposal(world, ask, plan, SlotPicks.PickOf(goals._disposals, ask, p => p.Id)?.Machine);
 
         /// <summary>
         /// The member is no longer held.
@@ -864,7 +843,8 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// <summary>
         /// 243's desire (AI slots 26, 24, 25, <b>Verified</b>, docs/game/character-stats.md "Food from storage"), as of the look; row 244's 1.0.
         /// </summary>
-        public float Desire(World world, in DutyAsk ask) => ask.Row == TaskType.GrabOneFood ? 1 : PickOf(goals._food, ask, p => p.Id)?.Want ?? 0;
+        public float Desire(World world, in DutyAsk ask) =>
+            ask.Row == TaskType.GrabOneFood ? 1 : SlotPicks.PickOf(goals._food, ask, p => p.Id)?.Want ?? 0;
 
         /// <summary>
         /// The food store finder's pick (<c>FUN_1408cb650</c>, <see cref="TownDutySystem.Store"/>).
@@ -877,8 +857,8 @@ internal sealed class TownGoals(TownDutySystem owner)
         public bool? State(World world, in DutyAsk ask, StateType state) => state switch
         {
             StateType.GotAFoodItem => world.Characters.Cold(ask.Slot) is { } cold && TownDutySystem.HoldsFood(cold),
-            StateType.GotInventoryRoomForResources => PickOf(goals._food, ask, p => p.Id)?.Room ?? true,
-            StateType.IsAlliesFighting => PickOf(goals._food, ask, p => p.Id)?.AlliesFighting ?? false,
+            StateType.GotInventoryRoomForResources => SlotPicks.PickOf(goals._food, ask, p => p.Id)?.Room ?? true,
+            StateType.IsAlliesFighting => SlotPicks.PickOf(goals._food, ask, p => p.Id)?.AlliesFighting ?? false,
             _ => goals.StoreState(world, ask, state, goals._food),
         };
 
@@ -915,7 +895,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         public bool? State(World world, in DutyAsk ask, StateType state) => state switch
         {
             StateType.HaveSomeLootFrom => LootFrom(world, ask),
-            StateType.GotInventoryRoomForResources => PickOf(goals._loot, ask, p => p.Id)?.Room ?? true,
+            StateType.GotInventoryRoomForResources => SlotPicks.PickOf(goals._loot, ask, p => p.Id)?.Room ?? true,
             _ => goals.StoreState(world, ask, state, goals._loot),
         };
 
@@ -984,7 +964,7 @@ internal sealed class TownGoals(TownDutySystem owner)
     /// </summary>
     float FindStore(SortedDictionary<int, StorePick> picks, in DutyAsk ask, out PlanTarget target)
     {
-        var picked = PickOf(picks, ask, p => p.Id) is { } pick ? PlanTarget.OfPlace(pick.At) : default;
+        var picked = SlotPicks.PickOf(picks, ask, p => p.Id) is { } pick ? PlanTarget.OfPlace(pick.At) : default;
         return Find(ask, picked, out target);
     }
 
@@ -992,7 +972,7 @@ internal sealed class TownGoals(TownDutySystem owner)
     /// The store of the asker's pick in <paramref name="picks"/> and where it walks, or null.
     /// </summary>
     (string Id, Vector3 At)? StoreOf(SortedDictionary<int, StorePick> picks, in DutyAsk ask) =>
-        PickOf(picks, ask, p => p.Id) is { } pick ? (pick.Store, pick.At) : null;
+        SlotPicks.PickOf(picks, ask, p => p.Id) is { } pick ? (pick.Store, pick.At) : null;
 
     /// <summary>
     /// At a found store (state 1, <see cref="AtBuilding"/>): the held errand's store, else the asker's pick in <paramref name="picks"/>; null for
@@ -1002,7 +982,7 @@ internal sealed class TownGoals(TownDutySystem owner)
     {
         if (state != StateType.IsAtLocation || ask.Target.Kind != PlanTarget.Found) return null;
 
-        return AtBuilding(world, ask, store: Held(ask)?.Target ?? PickOf(picks, ask, p => p.Id)?.Store);
+        return AtBuilding(world, ask, store: Held(ask)?.Target ?? SlotPicks.PickOf(picks, ask, p => p.Id)?.Store);
     }
 
     #endregion
@@ -1029,7 +1009,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// </summary>
         public float Find(World world, in DutyAsk ask, out PlanTarget target)
         {
-            var picked = PickOf(goals._prisoners, ask, p => p.Id) is { } p ? PlanTarget.OfCharacter(p.Who, p.At) : default;
+            var picked = SlotPicks.PickOf(goals._prisoners, ask, p => p.Id) is { } p ? PlanTarget.OfCharacter(p.Who, p.At) : default;
             return goals.Find(ask, picked, out target);
         }
 
@@ -1085,7 +1065,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// </summary>
         public float Find(World world, in DutyAsk ask, out PlanTarget target)
         {
-            var picked = PickOf(goals._strangers, ask, p => p.Id) is { } p ? PlanTarget.OfCharacter(p.Who, p.At) : default;
+            var picked = SlotPicks.PickOf(goals._strangers, ask, p => p.Id) is { } p ? PlanTarget.OfCharacter(p.Who, p.At) : default;
             return goals.Find(ask, picked, out target);
         }
 
@@ -1124,7 +1104,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// </summary>
         public float Find(World world, in DutyAsk ask, out PlanTarget target)
         {
-            var picked = PickOf(goals._raids, ask, p => p.Id) is { } p ? PlanTarget.OfPlace(p.At) : default;
+            var picked = SlotPicks.PickOf(goals._raids, ask, p => p.Id) is { } p ? PlanTarget.OfPlace(p.At) : default;
             return goals.Find(ask, picked, out target);
         }
 
@@ -1147,7 +1127,7 @@ internal sealed class TownGoals(TownDutySystem owner)
         /// Runs to the plan's building (<see cref="TownDutySystem.StartRansack"/>).
         /// </summary>
         public bool Start(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan) =>
-            goals.Owner.StartRansack(world, ask, plan, PickOf(goals._raids, ask, p => p.Id) is { } p ? (p.Key!, p.Door, p.At) : null);
+            goals.Owner.StartRansack(world, ask, plan, SlotPicks.PickOf(goals._raids, ask, p => p.Id) is { } p ? (p.Key!, p.Door, p.At) : null);
 
         /// <summary>
         /// The member is no longer held.
@@ -1158,7 +1138,7 @@ internal sealed class TownGoals(TownDutySystem owner)
     /// <summary>
     /// The building of the asker's ransack: its act-out's while the goal holds it, else its pick's.
     /// </summary>
-    string? RaidKey(in DutyAsk ask) => Held(ask)?.Target ?? PickOf(_raids, ask, p => p.Id)?.Key;
+    string? RaidKey(in DutyAsk ask) => Held(ask)?.Target ?? SlotPicks.PickOf(_raids, ask, p => p.Id)?.Key;
 
     #endregion
 }

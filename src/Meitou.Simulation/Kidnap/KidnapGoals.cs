@@ -58,7 +58,7 @@ internal sealed class KidnapGoals(KidnapSystem kidnap, CarrySystem carry, Popula
         for (int s = 0; s < table.HighWater; s++)
             if (world.Turn(s, every)) LookAt(world, s, ref scratch);
 
-        Prune(table);
+        SlotPicks.Prune(table, _picks, p => p.Id);
     }
 
     /// <summary>
@@ -157,21 +157,9 @@ internal sealed class KidnapGoals(KidnapSystem kidnap, CarrySystem carry, Popula
     }
 
     /// <summary>
-    /// Drops the picks of slots that no longer hold the character that looked.
-    /// </summary>
-    void Prune(CharacterTable table)
-    {
-        List<int>? stale = null;
-        foreach (var (slot, pick) in _picks)
-            if (!table.TryResolveNext(pick.Id, out int at) || at != slot) (stale ??= []).Add(slot);
-
-        if (stale is not null) foreach (int slot in stale) _picks.Remove(slot);
-    }
-
-    /// <summary>
     /// The pick of the asker; null for none or another character's.
     /// </summary>
-    Pick? PickOf(in DutyAsk ask) => _picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id ? pick : null;
+    Pick? PickOf(in DutyAsk ask) => SlotPicks.PickOf(_picks, ask, p => p.Id);
 
     /// <summary>
     /// A point on the ground plane (X, Z).
@@ -260,7 +248,7 @@ internal sealed class KidnapGoals(KidnapSystem kidnap, CarrySystem carry, Popula
     /// </summary>
     bool Start(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan)
     {
-        if (VictimOf(plan) is not { Character: { } victim } target || Worked(ask.Slot, victim)) return false;
+        if (PlanStep.FirstFoundCharacter(plan) is not { Character: { } victim } target || Worked(ask.Slot, victim)) return false;
 
         var table = world.Characters;
         if (!table.TryResolveNext(victim, out int v) || !kidnap.IsVictim(world, v, table.Cold(ask.Slot)!.Faction)) return false;
@@ -269,16 +257,6 @@ internal sealed class KidnapGoals(KidnapSystem kidnap, CarrySystem carry, Popula
 
         _acting[ask.Slot] = new ActOut(ask.Id, victim, target.Position);
         return true;
-    }
-
-    /// <summary>
-    /// The victim in the plan: the target of its first step on a character (the walk to it, the lift).
-    /// </summary>
-    static PlanTarget? VictimOf(IReadOnlyList<PlanStep> plan)
-    {
-        foreach (var step in plan)
-            if (step.Target.Kind == PlanTarget.Found && step.Target.Character is not null) return step.Target;
-        return null;
     }
 
     /// <summary>

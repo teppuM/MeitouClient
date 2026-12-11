@@ -63,7 +63,39 @@ public readonly record struct PlanTarget(byte Kind, Vector3 Position, CharacterI
 /// <summary>
 /// One step of a plan: the row's type and its target.
 /// </summary>
-public readonly record struct PlanStep(TaskType Type, PlanTarget Target);
+public readonly record struct PlanStep(TaskType Type, PlanTarget Target)
+{
+    /// <summary>
+    /// The target an engine-acted goal's finder carried into <paramref name="plan"/>: the target of its first step on one
+    /// (<see cref="PlanTarget.Found"/>); null without. The one way to read it; never loop for <c>Target.Kind == PlanTarget.Found</c> inline.
+    /// </summary>
+    internal static PlanTarget? FirstFound(IReadOnlyList<PlanStep> plan)
+    {
+        foreach (var step in plan)
+            if (step.Target.Kind == PlanTarget.Found) return step.Target;
+        return null;
+    }
+
+    /// <summary>
+    /// <see cref="FirstFound(IReadOnlyList{PlanStep})"/> on the steps of row <paramref name="row"/> only; null without.
+    /// </summary>
+    internal static PlanTarget? FirstFound(IReadOnlyList<PlanStep> plan, TaskType row)
+    {
+        foreach (var step in plan)
+            if (step.Type == row && step.Target.Kind == PlanTarget.Found) return step.Target;
+        return null;
+    }
+
+    /// <summary>
+    /// The first found target in <paramref name="plan"/> that names a character (a found place or fixture before it is passed over); null without.
+    /// </summary>
+    internal static PlanTarget? FirstFoundCharacter(IReadOnlyList<PlanStep> plan)
+    {
+        foreach (var step in plan)
+            if (step.Target.Kind == PlanTarget.Found && step.Target.Character is not null) return step.Target;
+        return null;
+    }
+}
 
 /// <summary>
 /// What the planner asks of the world about one character (docs/simulation.md "Planner").

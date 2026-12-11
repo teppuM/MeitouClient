@@ -749,16 +749,6 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     }
 
     /// <summary>
-    /// The first finder's target the plan carries (null: none).
-    /// </summary>
-    static PlanTarget? PlanTargetOf(IReadOnlyList<PlanStep> plan)
-    {
-        foreach (var step in plan)
-            if (step.Target.Kind == PlanTarget.Found) return step.Target;
-        return null;
-    }
-
-    /// <summary>
     /// The town the member in <paramref name="slot"/> stands in.
     /// </summary>
     CampaignTown TownOf(World world, int slot) => AiSystem.TownAt(data, world, world.Characters.Next[slot].Position);
@@ -770,7 +760,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     internal bool StartLift(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan, TownDutyKind kind)
     {
         var table = world.Characters;
-        if (PlanTargetOf(plan) is not { Character: { } body } target || !table.TryResolveNext(body, out int b)) return false;
+        if (PlanStep.FirstFound(plan) is not { Character: { } body } target || !table.TryResolveNext(body, out int b)) return false;
         if (table.Cold(b) is not { CarriedBy.IsNone: true, IsImprisoned: false } || LiftStarted(table, body)) return false;
 
         var cold = table.Cold(ask.Slot)!;
@@ -804,7 +794,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     {
         var cold = world.Characters.Cold(ask.Slot)!;
         if (cold.Carrying.IsNone) return StartLift(world, ask, plan, TownDutyKind.CorpseLift);
-        if (PlanTargetOf(plan) is not { } target || picked is not { } machine || Flat(machine.Position) != Flat(target.Position)) return false;
+        if (PlanStep.FirstFound(plan) is not { } target || picked is not { } machine || Flat(machine.Position) != Flat(target.Position)) return false;
         if (Operators(world, machine, null) >= MaxOperators(world, machine)) return false;
 
         _duties.Add(new TownDuty
@@ -824,7 +814,8 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     {
         var table = world.Characters;
         var cold = table.Cold(ask.Slot)!;
-        if (cold.Carrying.IsNone || PlanTargetOf(plan) is not { Fixture: { } id } target || world.Fixtures.Find(id) is not { } cage) return false;
+        if (cold.Carrying.IsNone || PlanStep.FirstFound(plan) is not { Fixture: { } id } target || world.Fixtures.Find(id) is not { } cage)
+            return false;
         if (!FixtureRegistry.IsFree(table, cage) || CageTaken(world, cage.Id, ask.Id, cold.SquadId)) return false;
         if (Arrests?.CageReserved(world, cage.Id, cold.SquadId) == true) return false;
 
@@ -910,7 +901,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     internal bool StartStoreRun(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan, TownDutyKind kind, (string Id, Vector3 At)? picked)
     {
-        if (PlanTargetOf(plan) is not { } target || picked is not var (store, at) || Flat(at) != Flat(target.Position)) return false;
+        if (PlanStep.FirstFound(plan) is not { } target || picked is not var (store, at) || Flat(at) != Flat(target.Position)) return false;
 
         var cold = world.Characters.Cold(ask.Slot)!;
         var spot = Flat(at);
@@ -929,7 +920,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     internal bool StartConfiscate(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan)
     {
         var table = world.Characters;
-        if (PlanTargetOf(plan) is not { Character: { } prisoner } target || !table.TryResolveNext(prisoner, out int p) || HasDutyOn(prisoner))
+        if (PlanStep.FirstFound(plan) is not { Character: { } prisoner } target || !table.TryResolveNext(prisoner, out int p) || HasDutyOn(prisoner))
             return false;
         if (table.Cold(p)?.InWhat is not { } cageId || world.Fixtures.Find(cageId) is not { Kind: FixtureKind.Cage } cage || cage.Occupant != prisoner)
             return false;
@@ -949,7 +940,8 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     internal bool StartShoo(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan)
     {
-        if (PlanTargetOf(plan) is not { Character: { } stranger } target || !world.Characters.IsAlive(stranger) || HasDutyOn(stranger)) return false;
+        if (PlanStep.FirstFound(plan) is not { Character: { } stranger } target || !world.Characters.IsAlive(stranger) || HasDutyOn(stranger))
+            return false;
 
         _duties.Add(new TownDuty
         {
@@ -966,7 +958,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     internal bool StartRansack(World world, in DutyAsk ask, IReadOnlyList<PlanStep> plan, (string Key, string? Door, Vector3 At)? picked)
     {
-        if (PlanTargetOf(plan) is not { } target || picked is not var (key, door, at) || Flat(at) != Flat(target.Position)) return false;
+        if (PlanStep.FirstFound(plan) is not { } target || picked is not var (key, door, at) || Flat(at) != Flat(target.Position)) return false;
 
         var cold = world.Characters.Cold(ask.Slot)!;
         _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();

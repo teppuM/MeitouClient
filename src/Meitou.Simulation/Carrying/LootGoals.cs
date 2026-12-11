@@ -77,8 +77,8 @@ internal sealed class LootGoals
             if (world.Turn(s, every)) LookAt(world, carry, s, ref scratch);
         }
 
-        Prune(table, _bodies);
-        Prune(table, _weapons);
+        SlotPicks.Prune(table, _bodies, p => p.Id);
+        SlotPicks.Prune(table, _weapons, p => p.Id);
     }
 
     /// <summary>
@@ -140,26 +140,6 @@ internal sealed class LootGoals
         else if (body >= 0) _weapons[slot] = new Pick(id, table.IdOf(body), -1, table.Next[body].Position);
         else _weapons.Remove(slot);
     }
-
-    /// <summary>
-    /// Drops the picks of slots that no longer hold the character that looked.
-    /// </summary>
-    static void Prune(CharacterTable table, SortedDictionary<int, Pick> picks)
-    {
-        List<int>? stale = null;
-        foreach (var (slot, pick) in picks)
-        {
-            if (!table.TryResolveNext(pick.Id, out int at) || at != slot) (stale ??= []).Add(slot);
-        }
-
-        if (stale is not null) foreach (int slot in stale) picks.Remove(slot);
-    }
-
-    /// <summary>
-    /// The pick of the asker in <paramref name="picks"/>; null for none or another character's.
-    /// </summary>
-    static Pick? PickOf(SortedDictionary<int, Pick> picks, in DutyAsk ask) =>
-        picks.TryGetValue(ask.Slot, out var pick) && pick.Id == ask.Id ? pick : null;
 
     #endregion
 
@@ -353,7 +333,7 @@ internal sealed class LootGoals
     float Find(SortedDictionary<int, Pick> picks, in DutyAsk ask, out PlanTarget target)
     {
         if (_acting.TryGetValue(ask.Slot, out var act) && act.Id == ask.Id && act.Goal == ask.Type) target = act.Target;
-        else if (PickOf(picks, ask) is { } pick) target = pick.Target;
+        else if (SlotPicks.PickOf(picks, ask, p => p.Id) is { } pick) target = pick.Target;
         else target = default;
 
         return target.IsNone ? 0 : 1;
@@ -366,7 +346,7 @@ internal sealed class LootGoals
     {
         if (_acting.TryGetValue(ask.Slot, out var act) && act.Id == ask.Id && act.Item >= 0 && act.At == target.Position) return act.Item;
 
-        return PickOf(picks, ask) is { Item: >= 0 } pick && pick.At == target.Position ? pick.Item : null;
+        return SlotPicks.PickOf(picks, ask, p => p.Id) is { Item: >= 0 } pick && pick.At == target.Position ? pick.Item : null;
     }
 
     /// <summary>
