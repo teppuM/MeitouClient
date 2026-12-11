@@ -1,6 +1,7 @@
 using System.Numerics;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
+using Meitou.Data.Gameplay.Combat;
 
 namespace Meitou.Data.Characters;
 
@@ -383,9 +384,9 @@ public static class CharacterGenerator
     #region Equipment
 
     /// <summary>
-    /// Item quality of an armour grade (ArmourRarity 0–5); other values give 20.
+    /// Item quality of an armour grade (<see cref="ItemGrades.QualityPercentOfGrade"/>).
     /// </summary>
-    public static int QualityOfGrade(int grade) => grade switch { 0 => 5, 2 => 40, 3 => 60, 4 => 80, 5 => 95, _ => 20 };
+    public static int QualityOfGrade(int grade) => ItemGrades.QualityPercentOfGrade(grade);
 
     /// <summary>
     /// Rolls the backpack, robot limbs, clothing, crossbow and weapons in that order, then puts a hip weapon before a back one.

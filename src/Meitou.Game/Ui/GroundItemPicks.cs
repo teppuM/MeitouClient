@@ -1,5 +1,6 @@
 using System.Numerics;
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay.Combat;
 using Meitou.Data.Ui;
 
 namespace Meitou.Game.Ui;
@@ -412,9 +413,10 @@ sealed class GroundItemPicks(PlayerInterface player)
     }
 
     /// <summary>
-    /// The <c>ItemGrade</c> colour of a gear level: below 16/36/51/66, else the yellow grades 4 and 5 share.
+    /// The <c>ItemGrade</c> colour of a gear level by its <see cref="ItemGrades.WeaponGradeOf"/> grade: the yellow grades 4 and 5 share.
     /// </summary>
-    static string GradeHex(int level) => level < 16 ? "666666" : level < 36 ? "d9ccbf" : level < 51 ? "4099b3" : level < 66 ? "66fc80" : "fceb0d";
+    static string GradeHex(int level) =>
+        ItemGrades.WeaponGradeOf(level) switch { 0 => "666666", 1 => "d9ccbf", 2 => "4099b3", 3 => "66fc80", _ => "fceb0d" };
 
     #endregion
 }

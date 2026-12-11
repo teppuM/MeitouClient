@@ -4,6 +4,7 @@ using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Ai;
 using Meitou.Data.Gameplay.Bodies;
+using Meitou.Data.Gameplay.Combat;
 using Meitou.Data.Gameplay.Construction;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
@@ -2707,7 +2708,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
                 foreach (var m in maker.GetReferences("weapon models"))
                 {
                     int lvl = m.Values.Value0;
-                    int grade = lvl < 16 ? 0 : lvl < 36 ? 1 : lvl < 51 ? 2 : lvl < 66 ? 3 : lvl <= 80 ? 4 : 5;
+                    int grade = ItemGrades.WeaponGradeOf(lvl);
                     if (isPlayer || !map.ContainsKey(m.TargetStringId))
                         map[m.TargetStringId] = grade;
                 }

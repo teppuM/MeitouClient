@@ -10,11 +10,9 @@ public readonly record struct ArmourPiece(ArmourData Data, float Quality, float 
     float CutIntoStun, float Stealth = 1, float Athletics = 1, float CombatSpeed = 1)
 {
     /// <summary>
-    /// The quality fractions of the armour grades 0 to 5 (PROTOTYPE .. MASTER): 5, 20, 40, 60, 80, 95 per cent (docs/characters.md, <b>Verified</b>);
-    /// any other grade 20.
+    /// The quality fraction of an armour grade (<see cref="ItemGrades.QualityFractionOfGrade"/>).
     /// </summary>
-    public static float QualityOfGrade(int grade) =>
-        grade switch { 0 => 0.05f, 1 => 0.20f, 2 => 0.40f, 3 => 0.60f, 4 => 0.80f, 5 => 0.95f, _ => 0.20f };
+    public static float QualityOfGrade(int grade) => ItemGrades.QualityFractionOfGrade(grade);
 
     /// <summary>
     /// The class table's cut and blunt factors.

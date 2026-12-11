@@ -1355,7 +1355,7 @@ sealed class TooltipRuntime(PlayerInterface player)
         }
 
         // Every grade line (weapon model, armour, crossbow, prosthetic) goes right under the name, as in the original.
-        if (model is not null) lines.Add(new(model, "", GradeTone(WeaponGrade(t.Level))));
+        if (model is not null) lines.Add(new(model, "", GradeTone(ItemGrades.WeaponGradeOf(t.Level))));
         else if (type == Data.Fcs.FcsRecordType.Crossbow)
         {
             int grade = ArmourTooltip.GradeOf(t.Level);
@@ -1763,7 +1763,7 @@ sealed class TooltipRuntime(PlayerInterface player)
         if (model is not null)
         {
             yield return new("[" + Loc.Tr("Model ##").Replace("##", "#", StringComparison.Ordinal) + " " + model + "]", "",
-                GradeTone(WeaponGrade(t.Level)));
+                GradeTone(ItemGrades.WeaponGradeOf(t.Level)));
         }
 
         if (t.Crafter.Length > 0)
@@ -1977,11 +1977,6 @@ sealed class TooltipRuntime(PlayerInterface player)
         grade switch { 0 => TooltipTone.Grade0, 1 => TooltipTone.Grade1, 2 => TooltipTone.Grade2, 3 => TooltipTone.Grade3, _ => TooltipTone.Grade4 };
 
     /// <summary>
-    /// A weapon's grade colour by its level (<c>FUN_1401625c0</c>, <b>Observed</b>): below 16, 36, 51, 66, up to 80, above 80.
-    /// </summary>
-    internal static int WeaponGrade(int level) => level < 16 ? 0 : level < 36 ? 1 : level < 51 ? 2 : level < 66 ? 3 : level <= 80 ? 4 : 5;
-
-    /// <summary>
     /// Returns the quality grade tier (<c>0..5</c>) of the item cell registered under <paramref name="itemKey"/> (weapons, crossbows, armour,
     /// robotic limbs), or <see langword="null"/> for non-graded items.
     /// </summary>
@@ -1990,7 +1985,7 @@ sealed class TooltipRuntime(PlayerInterface player)
         if (!ItemTips.TryGetValue(itemKey, out var tip) || ItemRecordOf?.Invoke(tip.Record) is not { } record) return null;
         return record.Type switch
         {
-            Data.Fcs.FcsRecordType.Weapon => WeaponGrade(tip.Level),
+            Data.Fcs.FcsRecordType.Weapon => ItemGrades.WeaponGradeOf(tip.Level),
             Data.Fcs.FcsRecordType.Armour or Data.Fcs.FcsRecordType.Crossbow or Data.Fcs.FcsRecordType.LimbReplacement =>
                 ArmourTooltip.GradeOf(tip.Level),
             _ => null,

@@ -17,9 +17,9 @@ public static class ArmourTooltip
     public static readonly string[] GradeNames = ["Prototype", "Shoddy", "Standard", "High", "Specialist", "Masterwork"];
 
     /// <summary>
-    /// The quality of each grade 0 to 5 (per cent): where <see cref="GradeOf"/> starts each grade.
+    /// The quality of each grade 0 to 5 (per cent, <see cref="ItemGrades.QualityPercentOfGrade"/>): where <see cref="GradeOf"/> starts each grade.
     /// </summary>
-    public static readonly int[] GradeQualities = [5, 20, 40, 60, 80, 95];
+    public static readonly int[] GradeQualities = ItemGrades.QualityPercents();
 
     /// <summary>
     /// The grade of a quality (0 to 100): the highest grade whose quality it reaches; below the first grade's quality it is grade 0. The cut-offs
