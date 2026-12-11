@@ -132,7 +132,7 @@ public sealed partial class AiSystem
     internal static CampaignTown StatusTownAt(PopulationData data, World world, Vector3 p, CampaignTown current)
     {
         var at = Flat(p);
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         if (NearestSite(data, at, player) is { } own && Reaches(at, own, PlayerTownReach)) return own.Town;
 
         float reach = current.IsNone ? EnterReach : StayReach;
@@ -609,7 +609,7 @@ public sealed partial class AiSystem
     /// Whether a character belongs to <paramref name="faction"/>: its own faction, or a player character when the faction is the player's.
     /// </summary>
     bool OfFaction(World world, CharacterCold c, int faction) =>
-        c.Faction == faction || c.IsPlayer && faction == (world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction);
+        c.Faction == faction || c.IsPlayer && faction == world.Player.FactionOr(data);
 
     /// <summary>
     /// Whether a passing-by assault may start (vtable +0x60, <c>FUN_140290450</c>): attacks not set to Never; not spent; its leader in a town of the

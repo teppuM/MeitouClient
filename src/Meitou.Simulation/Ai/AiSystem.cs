@@ -1741,7 +1741,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// <summary>
     /// The player's faction: the world's, else the data's (-1: none).
     /// </summary>
-    int PlayerFactionOf(World world) => world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+    int PlayerFactionOf(World world) => world.Player.FactionOr(data);
 
     /// <summary>
     /// Whether the random pick of goal 118 runs in <paramref name="town"/>: its finder <c>FUN_1409fc1b0</c> is called only when the faction of the
@@ -1749,7 +1749,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// </summary>
     bool RandomShopping(World world, int town) =>
         !(town >= 0 && town < data.SiteFactions.Count && data.SiteFactions[town] is >= 0 and var owner
-            && owner == (world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction));
+            && owner == world.Player.FactionOr(data));
 
     #endregion
 
@@ -1873,7 +1873,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         int owner = world.Fixtures.OwnerOf(building);
         if (owner < 0) return false;
 
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         int faction = world.Characters.Cold(slot)?.Faction ?? -1;
         return owner == player || faction >= 0 && Relations.Contains(faction) && Relations.Contains(owner) && Relations.IsAlly(faction, owner);
     }
@@ -2196,7 +2196,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// </summary>
     bool WorkAllowed(World world, int slot, CampaignTown town)
     {
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         if (player < 0 || world.Characters.Cold(slot) is not { } cold) return true;
         bool townIsPlayer = town.Owner(world, data) == player;
         bool charIsPlayer = cold.Faction == player;

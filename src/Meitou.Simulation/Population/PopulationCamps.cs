@@ -74,7 +74,7 @@ public sealed partial class PopulationSystem
     {
         var furniture = new Dictionary<string, List<HomeSpot>>(StringComparer.Ordinal);
         var housed = new HashSet<string>(StringComparer.Ordinal);
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : _data.PlayerFaction;
+        int player = world.Player.FactionOr(_data);
         var players = player >= 0 ? world.Fixtures.PlayerOwnedIn(_data, site.Index, player) : [];
         foreach (var home in site.Buildings)
         {
@@ -280,7 +280,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     void FoldBoughtCamp(World world, int site)
     {
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : _data.PlayerFaction;
+        int player = world.Player.FactionOr(_data);
         if (player < 0) return;
 
         var gone = world.NestBuildings.DropHomes(NestBuildings.TownCamp(site), world.Fixtures.PlayerOwnedIn(_data, site, player));

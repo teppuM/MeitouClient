@@ -446,7 +446,7 @@ internal sealed class RowDesires(AiSystem ai)
         if (town.IsNone) return 0;
 
         int owner = town.Owner(world, _ai.Data);
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : _ai.Data.PlayerFaction;
+        int player = world.Player.FactionOr(_ai.Data);
         if (owner < 0 || owner != player) return 0;
 
         var relations = _ai.Data.Relations;

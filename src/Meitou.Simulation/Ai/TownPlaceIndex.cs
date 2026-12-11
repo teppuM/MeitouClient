@@ -295,7 +295,7 @@ sealed class TownPlaceIndex(PopulationData data)
     /// </summary>
     void AddOutpostShops(World world, AiSystem ai, HashSet<string> seen)
     {
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         var shops = new Dictionary<int, (List<TownBuilding> Shops, Dictionary<TownBuilding, ulong> Stock)>();
 
         foreach (var (id, counters) in Trading.PlayerShops.InBuiltBuildings(world, player))
@@ -354,13 +354,13 @@ sealed class TownPlaceIndex(PopulationData data)
         /// <summary>
         /// The player's faction.
         /// </summary>
-        readonly int _player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        readonly int _player = world.Player.FactionOr(data);
 
         /// <summary>
         /// The shop counters the player built, by the key of the building each stands in (<see cref="Trading.PlayerShops.ByBuilding"/>).
         /// </summary>
         readonly Dictionary<string, List<Items.Inventory>> _counters = Trading.PlayerShops.ByBuilding(world,
-            world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction);
+            world.Player.FactionOr(data));
 
         /// <summary>
         /// The buildings designated bars.

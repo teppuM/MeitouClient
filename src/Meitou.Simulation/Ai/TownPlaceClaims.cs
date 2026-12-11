@@ -927,7 +927,7 @@ sealed class TownPlaceClaims(PopulationData data)
     bool MaySitIn(World world, Blackboard board, Squad squad, CampaignTown town, bool playerSide)
     {
         int owner = town.Owner(world, data);
-        if (playerSide) return owner >= 0 && owner == (world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction);
+        if (playerSide) return owner >= 0 && owner == world.Player.FactionOr(data);
         return town == board.HomeTown || owner >= 0 && owner == squad.Faction;
     }
 

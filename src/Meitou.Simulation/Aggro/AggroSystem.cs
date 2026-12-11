@@ -1422,8 +1422,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         }
 
         Force(world, l, t);
-        if (watcher.Faction == sneaker.Faction || !sneaker.IsPlayer && !(world.Player.Faction >= 0 && sneaker.Faction == world.Player.Faction))
-            return;
+        if (watcher.Faction == sneaker.Faction || !world.Player.Includes(sneaker)) return;
 
         Watch(world, sneaker, looker, StealthExposure.Detected);
     }

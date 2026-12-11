@@ -426,6 +426,12 @@ public sealed class PopulationData
     public int PlayerFaction { get; init; } = -1;
 
     /// <summary>
+    /// The string id of <see cref="PlayerFaction"/>, or null when there is none. The one way to read it; never write
+    /// <c>data.PlayerFaction &gt;= 0 ? data.Factions[data.PlayerFaction].Id : x</c> inline (a caller's own fallback goes after <c>??</c>).
+    /// </summary>
+    internal string? PlayerFactionId => PlayerFaction >= 0 ? Factions[PlayerFaction].Id : null;
+
+    /// <summary>
     /// The live relation table of the game (who is hostile to whom: roaming squads avoid hostile towns, <see cref="AggroSystem"/> starts fights by
     /// it); it starts as the data's (section 3.2), a loaded save replaces its values, and the player's deeds change it
     /// (<see cref="Combat.CombatSystem"/>). Worlds built on the same data share it.

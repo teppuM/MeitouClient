@@ -449,7 +449,7 @@ public sealed partial class FixtureRegistry
     public void TownReplaced(World world, PopulationData data, int site)
     {
         var town = data.Sites[site];
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         var reset = town.Buildings
             .Where(b => b.Zone == town.Zone && !IsPlayers(data, site, b, player))
             .Select(b => b.Key)
@@ -479,8 +479,8 @@ public sealed partial class FixtureRegistry
         var town = data.Sites[site];
         int factionIndex = data.FactionOfSite(site);
         var faction = factionIndex >= 0 ? data.Factions[factionIndex] : null;
-        string? playerId = data.PlayerFaction >= 0 ? data.Factions[data.PlayerFaction].Id : null;
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        string? playerId = data.PlayerFactionId;
+        int player = world.Player.FactionOr(data);
         var players = PlayerOwnedIn(data, site, player);
         var homes = ResidentRuins.HomeTemplates(data.Db, town.Town, faction, town.Buildings, playerId, players, data.ResidentAdmit(site, player));
         return homes.Keys
@@ -513,7 +513,7 @@ public sealed partial class FixtureRegistry
     {
         var town = data.Sites[site];
         int townFaction = data.FactionOfSite(site);
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         foreach (var b in town.Buildings)
         {
             if (reset.Contains(b.Key))

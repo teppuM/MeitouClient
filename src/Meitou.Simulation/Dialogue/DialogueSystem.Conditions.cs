@@ -135,7 +135,7 @@ public sealed partial class DialogueSystem
             case 3: return Num2(dc, (int)relations.GlobalTrust(sF));   // S's faction's global trust (FactionRelations +0x18, FUN_140671530)
             case 24: return Bool(dc, relations.Contains(meF) && relations.Contains(sF) && relations.IsAlly(meF, sF));
             case 25: return Bool(dc, relations.Contains(meF) && relations.Contains(sF) && relations.IsHostile(meF, sF));
-            case 36: return Bool(dc, s.IsPlayer || (world.Player.Faction >= 0 && sF == world.Player.Faction));
+            case 36: return Bool(dc, world.Player.Includes(s));
             default: return Bool(dc, false);
         }
     }

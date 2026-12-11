@@ -257,7 +257,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
     /// </summary>
     void RefreshStates(World world)
     {
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : _data.PlayerFaction;
+        int player = world.Player.FactionOr(_data);
         _live.Refresh(world.Uniques, player, world.ModStatesOrNull, world.Variables);
     }
 

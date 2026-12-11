@@ -108,7 +108,7 @@ public sealed class SquadAutonomy(PopulationData data)
     /// </summary>
     Squad? PlayerSquad(World world, int id)
     {
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         return world.Squads.Find(id) is { Dead: false } squad && player >= 0 && squad.Faction == player ? squad : null;
     }
 

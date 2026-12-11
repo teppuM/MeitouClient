@@ -27,6 +27,13 @@ public sealed class PlayerState
     public bool Exists => Faction >= 0;
 
     /// <summary>
+    /// The player's faction: <see cref="Faction"/> once a game has started, else the data's player faction, Nameless
+    /// (<see cref="PopulationData.PlayerFaction"/>; -1: none). The one way to read that fallback; never write
+    /// <c>world.Player.Faction &gt;= 0 ? world.Player.Faction : data.PlayerFaction</c> inline. <paramref name="data"/> is read only without a game.
+    /// </summary>
+    internal int FactionOr(PopulationData data) => Faction >= 0 ? Faction : data.PlayerFaction;
+
+    /// <summary>
     /// Whether <paramref name="c"/> is of the player's side: one of the player's characters or of the player's faction (the original's
     /// <c>isWithThePlayer</c>, <c>FUN_140856bc0</c>; its owner path, a slave's or a pet's, is not modelled). False for none.
     /// </summary>

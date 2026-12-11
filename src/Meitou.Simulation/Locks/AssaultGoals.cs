@@ -202,7 +202,7 @@ internal sealed class AssaultGoals(LockSystem locks)
         if (town.IsNone) return false;
 
         int owner = town.Owner(world, data);
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         if (owner < 0 || owner != player) return false;
 
         return !(cold.Faction >= 0 && data.Relations.Contains(cold.Faction) && data.Relations.IsAlly(cold.Faction, owner));

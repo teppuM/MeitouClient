@@ -306,7 +306,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// <summary>
     /// The player's faction: the world's, else the data's.
     /// </summary>
-    int PlayerFactionOf(World world) => world.Player.Faction >= 0 ? world.Player.Faction : _data.PlayerFaction;
+    int PlayerFactionOf(World world) => world.Player.FactionOr(_data);
 
     /// <summary>
     /// The managers, made once: each faction's <c>campaigns</c> list known, the first roll 6 h on; then a loaded save's war states over them, and

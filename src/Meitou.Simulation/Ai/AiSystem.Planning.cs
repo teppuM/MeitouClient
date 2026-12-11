@@ -264,7 +264,7 @@ public sealed partial class AiSystem
 
             // Restricted rows are open to every plan that is not the player faction's (FUN_14051bae0, Verified; the flagged search is the orders
             // step, not planned here).
-            int player = w.Player.Faction >= 0 ? w.Player.Faction : s.Data.PlayerFaction;
+            int player = w.Player.FactionOr(s.Data);
             var cold = w.Characters.Cold(at);
             _playerSide = cold is not null && (cold.IsPlayer || player >= 0 && cold.Faction == player);
             _restrictedOpen = cold is not null && !_playerSide;

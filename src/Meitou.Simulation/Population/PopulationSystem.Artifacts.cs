@@ -133,7 +133,7 @@ public sealed partial class PopulationSystem
         var list = _townArtifacts![town.Site];
         if (list.Count == 0 || town.Homes.Count == 0) return;
 
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : _data.PlayerFaction;
+        int player = world.Player.FactionOr(_data);
         if (player >= 0 && town.Site < _data.SiteFactions.Count && _data.SiteFactions[town.Site] == player) return;
 
         string? playerId = player >= 0 && player < _data.Factions.Count ? _data.Factions[player].Id : null;

@@ -189,7 +189,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     /// </summary>
     public ConstructionSystem(PopulationData data, ConstructionSettings? settings = null)
         : this(data.Db, data.Bodies.Constants, data.BodyOptions, data.Items, TownsOf(data),
-            data.PlayerFaction >= 0 ? data.Factions[data.PlayerFaction].Id : "", settings)
+            data.PlayerFactionId ?? "", settings)
     {
         _levelIds = data.LevelBuildingIds;
     }

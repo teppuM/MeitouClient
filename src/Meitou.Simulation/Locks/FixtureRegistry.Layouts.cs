@@ -25,7 +25,7 @@ public sealed partial class FixtureRegistry
         if (Saved is null) return;
 
         var resident = save is not null && handles is not null ? ResidentLayouts(save, handles, data) : null;
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        int player = world.Player.FactionOr(data);
         foreach (var site in data.Sites)
         {
             foreach (var b in site.Buildings.ToList())
@@ -100,8 +100,8 @@ public sealed partial class FixtureRegistry
         var town = data.Sites[site];
         int factionIndex = data.FactionOfSite(site);
         var faction = factionIndex >= 0 ? data.Factions[factionIndex] : null;
-        string? playerId = data.PlayerFaction >= 0 ? data.Factions[data.PlayerFaction].Id : null;
-        int player = world.Player.Faction >= 0 ? world.Player.Faction : data.PlayerFaction;
+        string? playerId = data.PlayerFactionId;
+        int player = world.Player.FactionOr(data);
         var homes = ResidentRuins.HomeTemplates(data.Db, town.Town, faction, town.Buildings, playerId, PlayerOwnedIn(data, site, player),
             data.ResidentAdmit(site, player));
         foreach (var b in town.Buildings.ToList())
