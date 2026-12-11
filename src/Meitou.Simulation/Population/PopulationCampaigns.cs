@@ -546,7 +546,7 @@ public sealed partial class PopulationSystem : IStateHashed
         float bestD = float.MaxValue;
         foreach (var site in _data.Sites)
         {
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
             if (_data.SiteFactions[site.Index] != faction && !alsoSite(site)) continue;
 
             float d = Vector2.DistanceSquared(at, SiteCentre(site.Index));
@@ -592,7 +592,7 @@ public sealed partial class PopulationSystem : IStateHashed
     {
         foreach (var site in _data.Sites)
         {
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
 
             float r = site.Town.Radius;
             if (r > 0 && Vector2.DistanceSquared(at, SiteCentre(site.Index)) <= r * r)
@@ -754,7 +754,7 @@ public sealed partial class PopulationSystem : IStateHashed
         foreach (var site in _data.Sites)
         {
             if (_data.SiteFactions[site.Index] != faction) continue;
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
             if (strict && site.Town.Type is TownType.Village or TownType.PointOfInterest or TownType.Prison or TownType.SlaveCamp) continue;
 
             var from = SiteCentre(site.Index);
@@ -782,7 +782,7 @@ public sealed partial class PopulationSystem : IStateHashed
         foreach (var site in _data.Sites)
         {
             if (_data.SiteFactions[site.Index] != enemy) continue;
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
 
             all.Add(CampaignTown.OfSite(site.Index));
         }

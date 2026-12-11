@@ -140,7 +140,7 @@ public static class SaveNavSeed
             int townFaction = effectiveTown.Faction is { } fid ? data.FactionIndex(fid) : -1;
 
             if (playerIndex >= 0 && townFaction == playerIndex
-                && effectiveTown.Type is not (TownType.NestMarker or TownType.Null)
+                && effectiveTown.IsPlacedTown
                 && site.InstanceId.Length > 0 && townInstances.Add(site.InstanceId))
             {
                 towns.Add(new FoliageTown(new Vector2(site.Position.X, site.Position.Z), outpostRange, Owned: true));

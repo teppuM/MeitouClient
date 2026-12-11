@@ -493,7 +493,7 @@ sealed class DevConsoleHost(GameHost host)
         if (host.PopData is not { } d) return [];
 
         var names = d.Sites
-            .Where(s => s.Town.Type is not (TownType.NestMarker or TownType.Null))
+            .Where(s => s.Town.IsPlacedTown)
             .Select(s => s.Town.Name);
         if (!host.Transitions.Covered && !host.Player.TitleOpen) names = names.Concat(host.Session.World.Buildings.Towns.Select(t => t.Name));
 

@@ -142,6 +142,13 @@ public sealed record TownData
     };
 
     /// <summary>
+    /// Whether this is a placed town proper: neither a <see cref="TownType.NestMarker"/> nor a <see cref="TownType.Null"/> site (whose
+    /// <see cref="Radius"/> is 0). Nests and points of interest count. The one way to ask it; never write
+    /// <c>Type is TownType.NestMarker or TownType.Null</c> inline.
+    /// </summary>
+    public bool IsPlacedTown => Type is not (TownType.NestMarker or TownType.Null);
+
+    /// <summary>
     /// <c>no-foliage range</c> after the setup rule: 0 for a NEST_MARKER.
     /// </summary>
     public float NoFoliageRange { get; init; }

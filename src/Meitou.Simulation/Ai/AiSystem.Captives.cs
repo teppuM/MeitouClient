@@ -25,7 +25,7 @@ public sealed partial class AiSystem
         foreach (var site in data.Sites)
         {
             if (site.Index >= data.SiteFactions.Count || data.SiteFactions[site.Index] != faction
-                || site.Town.Type is TownType.NestMarker or TownType.Null)
+                || !site.Town.IsPlacedTown)
                 continue;
 
             float d = Vector2.DistanceSquared(Flat(at), Flat(site.Position));
@@ -193,7 +193,7 @@ public sealed partial class AiSystem
         foreach (var site in data.Sites)
         {
             if (site.Index >= data.SiteFactions.Count || data.SiteFactions[site.Index] != faction
-                || site.Town.Type is TownType.NestMarker or TownType.Null)
+                || !site.Town.IsPlacedTown)
                 continue;
 
             float d = Vector2.DistanceSquared(here, Flat(site.Position));

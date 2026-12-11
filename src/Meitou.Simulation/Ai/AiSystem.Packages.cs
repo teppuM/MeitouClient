@@ -106,7 +106,7 @@ public sealed partial class AiSystem
         float bestD = float.MaxValue, bestR = 0;
         foreach (var site in data.Sites)
         {
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
             float d = Vector2.DistanceSquared(at, Flat(site.Position));
             if (d < bestD) (best, bestD, bestR) = (CampaignTown.OfSite(site.Index), d, site.Town.Radius);
         }
@@ -170,7 +170,7 @@ public sealed partial class AiSystem
         for (int i = 0; i < sites.Count; i++)   // indexed: the shoppers' think asks this in the parallel step
         {
             var site = sites[i];
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
             if (faction >= 0 && (site.Index >= data.SiteFactions.Count || data.SiteFactions[site.Index] != faction)) continue;
 
             float d = Vector2.DistanceSquared(at, Flat(site.Position));

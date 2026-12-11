@@ -3547,7 +3547,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         float nearestD = float.MaxValue, farthestD = 0;
         foreach (var site in data.Sites)
         {
-            if (site.Town.Type is TownType.NestMarker or TownType.Null) continue;
+            if (!site.Town.IsPlacedTown) continue;
 
             float d = Vector2.DistanceSquared(at, Flat(site.Position));
             if (d > farthestD) (farthest, farthestD) = (site, d);

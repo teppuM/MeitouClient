@@ -232,7 +232,7 @@ static partial class WikiExport
         {
             if (db.Find(placement.TownId) is not { Type: FcsRecordType.Town } record) continue;
             var town = TownData.From(record);
-            if (town.Type is TownType.NestMarker or TownType.Null || town.Name.Length == 0) continue;
+            if (!town.IsPlacedTown || town.Name.Length == 0) continue;
             var zone = WorldLayout.ZoneOf(placement.Position.X, placement.Position.Z);
             string zoneId = $"zone-{zone.X}-{zone.Y}";
             var data = new SortedDictionary<string, object?>

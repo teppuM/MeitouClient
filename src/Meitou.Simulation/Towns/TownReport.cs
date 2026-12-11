@@ -87,7 +87,7 @@ public static class TownReport
     /// Whether <see cref="Find"/> matches the entry by name: an outpost, or a named placed town that is no nest marker.
     /// </summary>
     static bool FindableByName(TownEntry e) =>
-        e.Outpost is not null || e.Placed!.Town.Type is not (TownType.NestMarker or TownType.Null) && e.Name.Length > 0;
+        e.Outpost is not null || e.Placed!.Town.IsPlacedTown && e.Name.Length > 0;
 
     /// <summary>
     /// The <c>towns</c> reply: <c>{count, towns[]}</c>, one object per town (see <see cref="WriteTown"/>).

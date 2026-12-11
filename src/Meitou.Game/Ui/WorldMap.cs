@@ -681,7 +681,7 @@ sealed class WorldMap(PlayerInterface player)
         {
             for (int i = 0; i < towns.Count && i < snapshot.Towns.Count; i++)
             {
-                if ((snapshot.Towns[i] & TownKnowledge.Discovered) != 0 && towns[i].Town.Type is not (TownType.NestMarker or TownType.Null))
+                if ((snapshot.Towns[i] & TownKnowledge.Discovered) != 0 && towns[i].Town.IsPlacedTown)
                 {
                     var town = towns[i].Town;
                     AddPlace(ref frame, "map-town-" + i, town.Type, town.ShownName(), town.ShownName(unexplored: true), town.Faction,

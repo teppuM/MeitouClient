@@ -79,7 +79,7 @@ internal static class TownTwins
         foreach (var site in data.Sites)
         {
             if (site.Index >= data.SiteFactions.Count || data.SiteFactions[site.Index] != player) continue;
-            if (site.Town.Type is TownType.NestMarker or TownType.Null || site.InstanceId.Length == 0) continue;
+            if (!site.Town.IsPlacedTown || site.InstanceId.Length == 0) continue;
 
             var twin = Of(world.Buildings.Towns, site);
             if (twin is null)
