@@ -844,7 +844,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
     Vector2[] TownGates(World world, int site)
     {
         if (_townGates.TryGetValue(site, out var list)) return list;
-        list = world.Systems.OfType<PopulationSystem>().FirstOrDefault()?.Data is { } data && (uint)site < (uint)data.Sites.Count
+        list = world.SystemOf<PopulationSystem>()?.Data is { } data && (uint)site < (uint)data.Sites.Count
             ? [.. data.Sites[site].Buildings.Where(b => b.IsGate).Select(b => new Vector2(b.Position.X, b.Position.Z))] : [];
         return _townGates[site] = list;
     }

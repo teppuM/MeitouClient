@@ -278,12 +278,12 @@ public static class SaveLoader
         if (playerFaction is not null) BuildingSave.Read(save, world, data.Db, playerFaction.Id, playerIndex, data);
 
         // The machines of the player's complete buildings: recipe slots, storage, farms (docs/simulation.md "Production").
-        if (playerFaction is not null && world.Systems.OfType<Production.ProductionSystem>().FirstOrDefault() is { } production)
+        if (playerFaction is not null && world.SystemOf<Production.ProductionSystem>() is { } production)
             MachineSave.Read(save, world, production, data.Items);
 
         // The machines of NPC town buildings, which take their buildings' saved state when their towns register (older saves: the CAMERA keys, now),
         // and of worked rocks (docs/formats/save.md "Town machines", "Rock machines").
-        if (world.Systems.OfType<Production.ProductionSystem>().FirstOrDefault() is { } townProduction)
+        if (world.SystemOf<Production.ProductionSystem>() is { } townProduction)
         {
             HookTownMachines(world, save, data, context, townProduction);
             TownMachineSave.Read(camera.Record, world, townProduction);
@@ -366,7 +366,7 @@ public static class SaveLoader
             PlayerFaction = playerIndex,
         };
         world.Saved = context;
-        context.Memory = world.Systems.OfType<Dialogue.DialogueSystem>().FirstOrDefault()?.Memory;
+        context.Memory = world.SystemOf<Dialogue.DialogueSystem>()?.Memory;
         ReadNests(save, data, context);
         foreach (var town in save.Towns)
             if (!town.IsNest && town.Instance.Length > 0) context.TownStates.TryAdd(town.Instance, town.Record);

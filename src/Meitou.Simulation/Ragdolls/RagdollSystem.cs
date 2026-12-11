@@ -650,7 +650,7 @@ public sealed class RagdollSystem : ITickSystem, IStateHashed, IRagdollState, IR
     /// </summary>
     public void SlowWorld(World world)
     {
-        _animations ??= world.Systems.OfType<IAnimationSource>().FirstOrDefault();
+        _animations ??= world.SystemOf<IAnimationSource>();
         var table = world.Characters;
         var env = _environment ??= new WalkabilityEnvironment(world.Walkability);
         float dt = world.TickSeconds, stepDt = RagdollPhysics.StepOf(dt, world.PhysicsSpeed);   // the timers run in game time, the physics in real time

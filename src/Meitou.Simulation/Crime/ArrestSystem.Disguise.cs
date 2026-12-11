@@ -209,7 +209,7 @@ public sealed partial class ArrestSystem
         if (town.IsNone) return false;
         bool open = Population.TownTwins.IsPublic(world, data, town) ?? true;
         if (open) return false;
-        var regions = world.Systems.OfType<Locks.LockSystem>().FirstOrDefault()?.Regions;
+        var regions = world.SystemOf<Locks.LockSystem>()?.Regions;
         return regions?.CodeAt(at) is not { } code || code < 0 || code > 0;
     }
 

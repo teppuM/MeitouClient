@@ -50,7 +50,7 @@ sealed class SimProfileWindow(GameHost host)
         if (_simNamesFor != world || _simNames.Length != parts + profile.Parts.Count + 1) NameParts(world, profile);
 
         double ahead = FillMs(profile, advanceMs, phases, firstSystem, parts);
-        int paths = world.Systems.OfType<MovementSystem>().FirstOrDefault()?.Paths.Pending ?? 0;
+        int paths = world.SystemOf<MovementSystem>()?.Paths.Pending ?? 0;
         profiler.Outside(advanceMs, profile.Ticks, _simNames, _simMs, phases + 1, OutsideParts.Length, systems, paths);
 
         // --log-spikes: a slow frame's simulation by system and part (the phases only add up what these hold).
@@ -174,7 +174,7 @@ sealed class SimProfileWindow(GameHost host)
         for (int k = firstSystem; k < _simMs.Length - 1; k++) Add((k >= firstPart ? "." : "") + _simNames[k], _simMs[k]);
         for (int k = 0; k < profile.SystemMs.Length && firstSystem + k < firstPart; k++)
             Add("~" + _simNames[firstSystem + k], profile.Ms(TickProfile.SlowWorld, k));
-        if (host.Session.World.Systems.OfType<Simulation.Ragdolls.RagdollSystem>().FirstOrDefault() is { } rag)
+        if (host.Session.World.SystemOf<Simulation.Ragdolls.RagdollSystem>() is { } rag)
         {
             (_simWindowRagdolls, _simWindowMoving, _simWindowAwake, _simWindowStepping) = (_simWindowRagdolls + rag.Count,
                 _simWindowMoving + rag.Moving, _simWindowAwake + rag.AwakeBodies, _simWindowStepping + (rag.Moving > 0 ? 1 : 0));

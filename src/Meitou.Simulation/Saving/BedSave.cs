@@ -27,7 +27,7 @@ public static class BedSave
             camera.Floats.Remove(HoursKey + i);
         }
 
-        if (world.Systems.OfType<BedSystem>().FirstOrDefault() is not { } beds) return;
+        if (world.SystemOf<BedSystem>() is not { } beds) return;
 
         int n = 0;
         foreach (var (bed, hours) in beds.RentPaid)
@@ -45,7 +45,7 @@ public static class BedSave
     /// </summary>
     public static void Read(FcsRecord camera, World world)
     {
-        if (world.Systems.OfType<BedSystem>().FirstOrDefault() is not { } beds) return;
+        if (world.SystemOf<BedSystem>() is not { } beds) return;
 
         for (int i = 0; camera.Strings.TryGetValue(BedKey + i, out var bed); i++)
             beds.SetRentPaid(bed, camera.Floats.GetValueOrDefault(HoursKey + i));

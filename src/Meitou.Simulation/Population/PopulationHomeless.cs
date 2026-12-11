@@ -493,7 +493,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     Vector2 OutsideTown(World world, TownSite town)
     {
-        _locks ??= world.Systems.OfType<Locks.LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<Locks.LockSystem>();
         return TownExit.Of(town, _locks?.Regions, world.Fixtures.IsDestroyed);
     }
 

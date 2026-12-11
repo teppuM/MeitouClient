@@ -19,7 +19,7 @@ public static class LineUseSave
     public static void Write(FcsRecord camera, World world, DialogueDatabase dialogue)
     {
         Strip(camera, dialogue);
-        if (world.Systems.OfType<DialogueSystem>().FirstOrDefault() is not { } talk) return;
+        if (world.SystemOf<DialogueSystem>() is not { } talk) return;
 
         foreach (var (id, hours) in talk.LastUses)
             if (hours > -1 && dialogue.Node(id) is { CooldownHours: > 0 }) camera.Floats[id] = (float)hours;
@@ -30,7 +30,7 @@ public static class LineUseSave
     /// </summary>
     public static void Read(FcsRecord camera, World world, DialogueDatabase dialogue)
     {
-        if (world.Systems.OfType<DialogueSystem>().FirstOrDefault() is not { } talk) return;
+        if (world.SystemOf<DialogueSystem>() is not { } talk) return;
 
         foreach (var (key, hours) in camera.Floats)
             if (dialogue.Node(key) is { CooldownHours: > 0 }) talk.SetLastUse(key, hours);

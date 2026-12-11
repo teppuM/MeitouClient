@@ -451,7 +451,7 @@ public sealed partial class LockSystem
             }
         }
 
-        if (reg.Count == 0 || world.Systems.OfType<PopulationSystem>().FirstOrDefault()?.Data is not { } data) return;
+        if (reg.Count == 0 || world.SystemOf<PopulationSystem>()?.Data is not { } data) return;
         foreach (var site in reg.All)
         {
             if (Standing(site) && !site.Destroyed && !site.Stowed)

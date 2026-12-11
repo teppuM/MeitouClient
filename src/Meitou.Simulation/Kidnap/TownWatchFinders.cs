@@ -42,7 +42,7 @@ internal sealed class TownWatchFinders(PopulationData data)
     public CharacterId Stranger(World world, int slot, Squad squad, IReadOnlyList<TownDuty> duties)
     {
         if (Crime.CrimeSystem.HomeOf(squad) is not { } home) return CharacterId.None;
-        _aggro ??= world.Systems.OfType<AggroSystem>().FirstOrDefault();
+        _aggro ??= world.SystemOf<AggroSystem>();
         return AiSystem.Stranger(world, _aggro, home, slot, duties);
     }
 

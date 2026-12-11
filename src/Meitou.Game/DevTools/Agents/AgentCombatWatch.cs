@@ -68,7 +68,7 @@ sealed class AgentCombatWatch(PlayerInterface player)
         long tick = world.Tick;
         if (tick == _combatSampleTick) return;
         _combatSampleTick = tick;
-        var combat = world.Systems.OfType<CombatSystem>().FirstOrDefault();
+        var combat = world.SystemOf<CombatSystem>();
         var table = world.Characters;
         long keep = tick - (long)(31 / world.TickSeconds);
         foreach (var c in player.Session.CurrentSnapshot.Characters)
@@ -123,7 +123,7 @@ sealed class AgentCombatWatch(PlayerInterface player)
         _combatTracks.TryGetValue(c.Id, out var t);
         double Sum(List<(long Tick, float Amount)>? l, double secs) =>
             l is null ? 0 : l.Where(e => e.Tick > tick - (long)(secs / world.TickSeconds)).Sum(e => (double)e.Amount);
-        var combat = world.Systems.OfType<CombatSystem>().FirstOrDefault();
+        var combat = world.SystemOf<CombatSystem>();
         var s = combat?.StateOf(c.Id) ?? CombatSlot.Fresh(c.Id.Generation);
         var stance = AgentOrders.StanceNames.Where(n => (c.Orders & n.Order) != 0).Select(n => n.Name).ToList();
         var at = player.Where(c);

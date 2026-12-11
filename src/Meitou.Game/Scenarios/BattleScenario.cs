@@ -216,7 +216,7 @@ sealed class BattleScenario(GameHost host)
         if (BattleOver || world.Tick < BattleOrderTick || world.Tick == _battleOrderedAt) return;
         _battleOrderedAt = world.Tick;
         // The world and its combat system are new after each restart.
-        if (world.Systems.OfType<CombatSystem>().FirstOrDefault() is not { } combat) return;
+        if (world.SystemOf<CombatSystem>() is not { } combat) return;
         var table = world.Characters;
         bool Standing(CharacterId id) => table.TryResolveNext(id, out int slot) && table.Cold(slot)?.Medical is { Incapacitated: false };
         Vector3 At(CharacterId id) => table.Previous[id.Slot].Position;

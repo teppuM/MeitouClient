@@ -143,7 +143,7 @@ public static partial class SaveCapture
             SavedKit.Factions = data.Factions;
 
             WriteCamera(game, world, data, clock, options);
-            var factionsPopulation = world.Systems.OfType<PopulationSystem>().FirstOrDefault();
+            var factionsPopulation = world.SystemOf<PopulationSystem>();
             WriteFactionsAndTowns(builder, world, data, loaded, factionsPopulation);
             var (outposts, buildings, campItems) = WriteBuildings(builder, world, data, options);
             s_memoryPass.TownHands = TownHands(game, data, outposts);
@@ -271,9 +271,9 @@ public static partial class SaveCapture
         TownMachineSave.Write(game, world);
         FurnitureInventorySave.Write(game, world, data.Db, buildings);
         RuinSave.Write(game, world, data, buildings);
-        if (world.Systems.OfType<Production.ProductionSystem>().FirstOrDefault() is { } production)
+        if (world.SystemOf<Production.ProductionSystem>() is { } production)
             RockMachineSave.Write(game.Camera.Record, world, production);
-        world.Systems.OfType<Combat.CombatSystem>().FirstOrDefault()?.WriteTurretShots(world, buildings);
+        world.SystemOf<Combat.CombatSystem>()?.WriteTurretShots(world, buildings);
         var campItems = GroundItemSave.Write(game, world, data.Items, options.GroundPoses);
         return (outposts, buildings, campItems);
     }
@@ -314,7 +314,7 @@ public static partial class SaveCapture
     static void WriteWars(SaveGame game, World world, PopulationData data, LoadedSave? loaded, Dictionary<int, SavePlatoon> fresh,
         IReadOnlyDictionary<int, Hand> outposts)
     {
-        if (world.Systems.OfType<PopulationSystem>().FirstOrDefault() is { } wars)
+        if (world.SystemOf<PopulationSystem>() is { } wars)
             WarSave.Write(game, world, data, wars, PlatoonHands(game, world, loaded, fresh), outposts);
     }
 
@@ -324,7 +324,7 @@ public static partial class SaveCapture
     static void WriteWild(SaveBuilder builder, World world, PopulationData data, SaveCaptureOptions options, SaveClock clock,
         IReadOnlyDictionary<string, FcsRecord> buildings, Dictionary<string, RaceData?> races, List<(SaveItem Item, int Camp)> campItems)
     {
-        if (world.Systems.OfType<PopulationSystem>().FirstOrDefault() is not { } population) return;
+        if (world.SystemOf<PopulationSystem>() is not { } population) return;
 
         var nests = WriteNests(builder, world, data, population, options.Seed);
         GroundItemSave.WritePersist(builder.Game, data, campItems, nests);
@@ -474,7 +474,7 @@ public static partial class SaveCapture
     /// <summary>
     /// The squads' memories of the world's dialogue system; null without one.
     /// </summary>
-    static Dialogue.SquadMemory? MemoryOf(World world) => world.Systems.OfType<Dialogue.DialogueSystem>().FirstOrDefault()?.Memory;
+    static Dialogue.SquadMemory? MemoryOf(World world) => world.SystemOf<Dialogue.DialogueSystem>()?.Memory;
 
     /// <summary>
     /// Puts a squad's memory (null: none, which clears the record's) on a platoon record once the capture has written every
@@ -1190,7 +1190,7 @@ public static partial class SaveCapture
 
         // A world without ragdolls (headless) keeps what was read; a stale pose is not used where the character no longer lies.
         if (id.IsNone) RagdollSave.Write(g, null);
-        else if (world.Systems.OfType<Ragdolls.RagdollSystem>().FirstOrDefault() is { } ragdolls) RagdollSave.Write(g, ragdolls.SaveState(id));
+        else if (world.SystemOf<Ragdolls.RagdollSystem>() is { } ragdolls) RagdollSave.Write(g, ragdolls.SaveState(id));
 
         if (cold.PortraitSerial is { } portraitSerial) g.Ints["portrait_serial"] = (int)portraitSerial;
 
@@ -1931,7 +1931,7 @@ public static partial class SaveCapture
         {
             if (roamer is not null) return roamer.Dead;
 
-            var population = _world.Systems.OfType<PopulationSystem>().FirstOrDefault();
+            var population = _world.SystemOf<PopulationSystem>();
             return !(squad.Town >= 0 && population?.Regenerates(squad.TemplateId, squad.Town) == true);
         }
 
@@ -2325,7 +2325,7 @@ public static partial class SaveCapture
     /// </summary>
     static void WriteLocks(SaveGame game, World world, Dictionary<string, FcsRecord> buildings, WorldLevelData? levels)
     {
-        var locks = world.Systems.OfType<Locks.LockSystem>().FirstOrDefault();
+        var locks = world.SystemOf<Locks.LockSystem>();
         Dictionary<string, BuildingPlacement>? placements = null;
         foreach (var b in world.Fixtures.Buildings)
         {

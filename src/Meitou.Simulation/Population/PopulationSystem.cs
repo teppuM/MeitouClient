@@ -576,8 +576,8 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         if (!world.Player.Exists || world.Player.InCreation) return;
         var table = world.Characters;
         var prev = table.Previous;
-        _fights ??= world.Systems.OfType<Combat.CombatSystem>().FirstOrDefault();
-        _locks ??= world.Systems.OfType<Locks.LockSystem>().FirstOrDefault();
+        _fights ??= world.SystemOf<Combat.CombatSystem>();
+        _locks ??= world.SystemOf<Locks.LockSystem>();
         int every = Math.Max(1, _settings.CheckEveryTicks);
         for (int i = (int)(world.Tick % every); i < prev.Length; i += every)
         {

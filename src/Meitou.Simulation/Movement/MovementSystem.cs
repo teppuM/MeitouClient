@@ -861,7 +861,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     /// </summary>
     public void Schedule(World world)
     {
-        Fights ??= world.Systems.OfType<CombatSystem>().FirstOrDefault();
+        Fights ??= world.SystemOf<CombatSystem>();
         _carriers = world.CarrierSpaces;
         var table = world.Characters;
         var next = table.Next;

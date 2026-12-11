@@ -961,7 +961,7 @@ sealed class AgentPlay(GameHost host)
             return;
         }
 
-        var rag = host.Session.World.Systems.OfType<Simulation.Ragdolls.RagdollSystem>().FirstOrDefault();
+        var rag = host.Session.World.SystemOf<Simulation.Ragdolls.RagdollSystem>();
         string? text = rag?.Describe(who[0]);
         if (text is null)
         {

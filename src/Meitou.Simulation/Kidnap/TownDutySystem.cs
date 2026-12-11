@@ -969,7 +969,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
         if (PlanTargetOf(plan) is not { } target || picked is not var (key, door, at) || Flat(at) != Flat(target.Position)) return false;
 
         var cold = world.Characters.Cold(ask.Slot)!;
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         if (door is not null) _locks?.BashForErrand(cold, door);
 
         var goal = Flat(at);
@@ -1015,7 +1015,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     bool InsideWalls(World world, CampaignTown town, Vector3 p)
     {
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         return _locks?.Regions?.CodeAt(p) is { } code and >= 0 ? code > 0 : BuiltUp(world, town, Flat(p));
     }
 
@@ -1026,7 +1026,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     public bool AmInsideTownWalls(World world, Vector3 p)
     {
         var town = AiSystem.TownAt(data, world, p);
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         return _locks?.Regions?.CodeAt(p) is { } code and >= 0 ? code > 0 : !town.IsNone && BuiltUp(world, town, Flat(p));
     }
 
@@ -1072,7 +1072,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     Vector2 Outside(World world, CampaignTown town)
     {
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         return TownExit.Of(world, data, _locks?.Regions, town, _gateFunctions);
     }
 
@@ -2118,7 +2118,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
         var talk = world.SystemOf<Dialogue.DialogueSystem>();
         if (CharacterFacts.RegardsEnemy(world, talk?.Memory, data.Relations, g, gc, t, tc, disguise: true)) return IntruderFound;
 
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         bool locked = _locks?.IsHouseLocked(world, home.Key) == true;
         return locked && talk?.RegardsFriendly(world, g, t, disguise: true) == false ? IntruderFound : ShooEvent;
     }
@@ -2128,7 +2128,7 @@ public sealed class TownDutySystem(PopulationData data, PopulationSystem populat
     /// </summary>
     internal (string Key, Vector3 At, string? Door)? RansackTarget(World world, Squad squad, int slot)
     {
-        _locks ??= world.Systems.OfType<LockSystem>().FirstOrDefault();
+        _locks ??= world.SystemOf<LockSystem>();
         return _watch.RansackTarget(world, squad, slot, _locks);
     }
 
