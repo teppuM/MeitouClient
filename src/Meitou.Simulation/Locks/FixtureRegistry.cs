@@ -801,8 +801,8 @@ public sealed partial class FixtureRegistry
                 Cavernous = cavernous,
                 Leaf = door is null ? new DoorLeaf(0, 30, 1, 0) : DoorLeaf.Of(door),
                 DoorTarget = DoorTargetOf(door),
-                Lock = new LockState { Level = RollLevel(world.Seed, id, faction, IntOf(door, "lock level bonus"), door: true),
-                        Hardness = FloatOf(record, "hardness") },
+                Lock = new LockState { Level = RollLevel(world.Seed, id, faction, RecordReading.Int(door, "lock level bonus", 0), door: true),
+                        Hardness = RecordReading.Float(record, "hardness", 0) },
             });
         }
     }
@@ -1272,13 +1272,13 @@ public sealed partial class FixtureRegistry
             Rack = kind == FixtureKind.Cage && functionality is not null && TownBuildings.IsRack(functionality),
             Restrains = functionality?.GetBool("restrains movement") ?? false,
             OccupantSelection = kind == FixtureKind.Cage && (functionality?.GetBool("occupant selection") ?? false),
-            UseRange = functionality is null ? 25 : FloatOf(functionality, "use range", 25),
+            UseRange = functionality is null ? 25 : RecordReading.Float(functionality, "use range", 25),
             Function = functionality?.GetInt("function") ?? -1,
             Contents = kind == FixtureKind.Container && storageWidth > 0 && storageHeight > 0
                     ? new Items.Inventory(storageWidth, storageHeight) { StackBonusMult = record.GetFloat("stackable bonus mult", 1) } : null,
             Lock = !locked ? null
-                    : new LockState { Level = RollLevel(world.Seed, id, faction, IntOf(record, "lock level bonus"), door: false),
-                            Hardness = FloatOf(record, "hardness") },
+                    : new LockState { Level = RollLevel(world.Seed, id, faction, RecordReading.Int(record, "lock level bonus", 0), door: false),
+                            Hardness = RecordReading.Float(record, "hardness", 0) },
         };
     }
 
@@ -1305,18 +1305,6 @@ public sealed partial class FixtureRegistry
         float target = Data.Gameplay.Construction.BuildingBuildData.From(door).Target;
         return target > 0 ? target : 1;
     }
-
-    /// <summary>
-    /// A record's integer field, or its float rounded (0: none).
-    /// </summary>
-    static int IntOf(GameRecord? r, string key) =>
-        r is null ? 0 : r.Ints.TryGetValue(key, out int v) ? v : r.Floats.TryGetValue(key, out float f) ? (int)MathF.Round(f) : 0;
-
-    /// <summary>
-    /// A record's float field, or its integer (<paramref name="fallback"/>: none).
-    /// </summary>
-    static float FloatOf(GameRecord? r, string key, float fallback = 0) =>
-        r is null ? fallback : r.Floats.TryGetValue(key, out float v) ? v : r.Ints.TryGetValue(key, out int n) ? n : fallback;
 
     /// <summary>
     /// Binds held characters to the fixtures their <see cref="CharacterCold.InWhat"/> names (a loaded prisoner whose cage registers later).

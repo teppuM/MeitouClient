@@ -1,4 +1,5 @@
 using Meitou.Data;
+using Meitou.Data.Gameplay;
 using Meitou.Simulation.Population;
 
 namespace Meitou.Simulation.Crime;
@@ -27,14 +28,14 @@ public static class SpawnBounties
     {
         if (record is not { Type: Data.Fcs.FcsRecordType.Character }) return null;
 
-        int chance = IntOf(record, "bounty chance");
+        int chance = RecordReading.Int(record, "bounty chance", 0);
         if (chance <= 0) return null;
 
         ulong key = Rng.Key(id);
         if (Rng.Int(Rng.Hash(seed, key, RngPurpose.Spawn, SeedSalts.BountyChance), 101) >= chance) return null;
 
-        int amount = IntOf(record, "bounty amount");
-        int fuzz = Math.Max(0, IntOf(record, "bounty amount fuzz"));
+        int amount = RecordReading.Int(record, "bounty amount", 0);
+        int fuzz = Math.Max(0, RecordReading.Int(record, "bounty amount fuzz", 0));
         int k = fuzz > 0 ? Rng.Int(Rng.Hash(seed, key, RngPurpose.Spawn, SeedSalts.BountyFuzz), 2 * fuzz + 1) : 0;
         int value = (int)(amount + 0.5 * k);
         BountyLedger? ledger = null;
@@ -71,10 +72,4 @@ public static class SpawnBounties
     /// The index of the <see cref="DefaultEmpire"/> faction (-1 for none).
     /// </summary>
     static int DefaultFaction(PopulationData data) => data.FactionIndex(DefaultEmpire);
-
-    /// <summary>
-    /// The record's integer <paramref name="key"/>, a float one rounded, 0 when it has neither.
-    /// </summary>
-    static int IntOf(GameRecord r, string key) =>
-        r.Ints.TryGetValue(key, out int v) ? v : r.Floats.TryGetValue(key, out float f) ? (int)MathF.Round(f) : 0;
 }

@@ -100,7 +100,7 @@ public static partial class NestFurniture
         bool physical = item.GetPath("physics file") is { Length: > 0 };
         int min = item.GetInt("cluster min");
         int max = item.GetInt("cluster max");
-        float range = item.GetFloat("cluster range", item.GetInt("cluster range"));
+        float range = RecordReading.Float(item, "cluster range", 0);
         for (int k = 0; k < count; k++)
         {
             var last = at;

@@ -1,9 +1,10 @@
 namespace Meitou.Data.Gameplay;
 
 /// <summary>
-/// Reading a field that the data may hold as a float or as an int; a null record reads as an empty one (every field missing).
+/// Reading a field that the data may hold as a float or as an int; a null record reads as an empty one (every field missing). The one way to
+/// read such a field; never write the <c>Floats.TryGetValue ... Ints.TryGetValue</c> chain (or <c>GetFloat(k, GetInt(k))</c>) inline.
 /// </summary>
-internal static class RecordReading
+public static class RecordReading
 {
     /// <summary>
     /// The float <paramref name="key"/>, else the int of that key as a float, else <paramref name="fallback"/>.
