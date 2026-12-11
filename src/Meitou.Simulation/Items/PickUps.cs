@@ -209,8 +209,7 @@ public sealed class PickUps : ITaskHandler, IOrderOwner
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!next[s].Alive || table.Cold(s) is not { PickingUpItem: { } id } c) continue;
-            if (world.GroundItems.Find(id) is not { } item || !CharacterFacts.Conscious(c)
-                    || c.Inventory is not { } inventory)
+            if (world.GroundItems.Find(id) is not { } item || !CharacterFacts.Conscious(c) || c.Inventory is not { } inventory)
             {
                 c.PickingUpItem = null;
                 continue;

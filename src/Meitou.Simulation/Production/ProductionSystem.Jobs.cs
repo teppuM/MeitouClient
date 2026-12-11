@@ -332,7 +332,7 @@ public sealed partial class ProductionSystem
             var cold = table.Cold(slot)!;
             var task = (CharacterTask)table.Next[slot].Task;
             var job = PermaJobs.ListJob(cold, task);
-            if (task == CharacterTask.Attack || cold.InCombat) return DecisionCheck.No("fighting");
+            if (CharacterFacts.Fighting(table.Next[slot], cold)) return DecisionCheck.No("fighting");
             if (job is null && task is not (CharacterTask.Idle or CharacterTask.Wander or CharacterTask.Follow)) return DecisionCheck.No("busy");
             if (!Able(cold)) return job is { Implicit: true } ? DecisionCheck.Runs : DecisionCheck.No("carried or down");
             if (owner.ImplicitPick(world, slot) is not { } chosen) return DecisionCheck.No("none holds");

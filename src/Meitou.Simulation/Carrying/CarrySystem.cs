@@ -280,10 +280,12 @@ public sealed partial class CarrySystem(GameConstants constants, BodyOptions opt
     /// </summary>
     /// <remarks>
     /// isItemLootable's down test (<c>FUN_14059dcc0</c> over <c>FUN_1405c9e10</c>, <b>Verified</b>): out, playing dead or carried;
-    /// a crawler is not down.
+    /// a crawler is not down. This is <see cref="CharacterFacts.Down"/> without its ragdoll term, which adds nothing here
+    /// (<see cref="Ragdolls.RagdollSystem.IsRagdoll"/> needs an incapacitated or carried character) and would cost a limb test for every standing
+    /// character in full-table scans.
     /// </remarks>
     public static bool CanBeLooted(CharacterCold cold) =>
-        cold is { Inventory: not null } && CharacterFacts.Down(cold);
+        cold is { Inventory: not null } && (cold.Medical is { Incapacitated: true } or { PlayingDead: true } || !cold.CarriedBy.IsNone);
 
     /// <summary>
     /// A character whose inventory an <see cref="OpenLootOrder"/> may open: a lootable one, or one of the player's own standing (the original's

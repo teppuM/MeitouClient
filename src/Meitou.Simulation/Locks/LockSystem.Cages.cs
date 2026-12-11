@@ -154,8 +154,7 @@ public sealed partial class LockSystem
             }
             else if (world.Fixtures.Find(c.EnteringCage!) is { Kind: FixtureKind.Cage } entering && FixtureRegistry.IsFree(table, entering))
                 cage = entering;
-            if (cage is null || !CharacterFacts.Conscious(c) || c.IsImprisoned || !c.Carrying.IsNone
-                    && c.EnteringCage is not null)
+            if (cage is null || !CharacterFacts.Conscious(c) || c.IsImprisoned || !c.Carrying.IsNone && c.EnteringCage is not null)
             {
                 c.Freeing = CharacterId.None;
                 c.EnteringCage = null;

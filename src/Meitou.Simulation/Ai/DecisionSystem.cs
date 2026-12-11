@@ -393,7 +393,7 @@ public sealed class DecisionSystem
     public static bool GoalsComeFirst(CharacterTable table, int slot, CharacterCold cold)
     {
         var task = (CharacterTask)table.Next[slot].Task;
-        if (task == CharacterTask.Attack || cold.InCombat) return false;
+        if (Bodies.CharacterFacts.Fighting(table.Next[slot], cold)) return false;
         if (cold.Running is not { } run || !run.Runs(task)) return true;
 
         return run.Source == TaskSource.Job || run.Row == TaskType.Idle || run.Source == TaskSource.Goal && Idleness.IsDefault(run.Row);
@@ -1212,7 +1212,7 @@ public sealed class DecisionSystem
             var table = world.Characters;
             var cold = table.Cold(slot)!;
             var task = (CharacterTask)table.Next[slot].Task;
-            if (task == CharacterTask.Attack || cold.InCombat
+            if (Bodies.CharacterFacts.Fighting(table.Next[slot], cold)
                 || cold.Running is not { Source: TaskSource.Job, Implicit: false, Job: >= 0 } run
                 || !run.Runs(task) || run.Job >= cold.Jobs.Count)
                 return;

@@ -583,8 +583,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// Whether an NPC's chooser runs out of a cage: not while carried, knocked out or dead (<c>FUN_1405d00b0</c>, <b>Verified</b>); Meitou: not while
     /// its order holds it (the order step picked it). A runner's chooser runs: its run is its goal's task (<see cref="FleeSystem"/>).
     /// </summary>
-    static bool ChooserRuns(CharacterCold cold) =>
-        !cold.IsImprisoned && cold.CarriedBy.IsNone && cold.Medical is not { Incapacitated: true } && !DecisionSystem.Ordered(cold);
+    static bool ChooserRuns(CharacterCold cold) => Bodies.CharacterFacts.Free(cold) && !DecisionSystem.Ordered(cold);
 
     /// <summary>
     /// The full ladder for a mind (<see cref="Ladder.Run"/> with its look's sources and the AI's rungs), after the back-offs that ran out are pruned; the

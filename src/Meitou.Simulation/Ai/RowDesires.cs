@@ -211,7 +211,8 @@ internal sealed class RowDesires(AiSystem ai)
     /// <summary>
     /// <c>canGetUp</c> (<c>FUN_140598c20</c>, <b>Verified</b>; row 28's desire <c>FUN_140317bd0</c> is 1.0 while it holds, else 0): the medical
     /// knocked-out and dead bytes clear, not carried, and the starvation knock-out test false, which Meitou's medical tick folds into the knock-out
-    /// itself (<c>FUN_140644320</c> passes the character out as it answers true).
+    /// itself (<c>FUN_140644320</c> passes the character out as it answers true). It currently equals <see cref="Bodies.CharacterFacts.Conscious"/>
+    /// and is kept apart because the original has it as a function of its own.
     /// </summary>
     internal static bool CanGetUp(CharacterCold cold) => cold.Medical is not { Incapacitated: true } && cold.CarriedBy.IsNone;
 

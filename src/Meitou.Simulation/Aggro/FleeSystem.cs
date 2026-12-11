@@ -388,7 +388,7 @@ public sealed class FleeSystem(FactionRelations relations, CombatSystem combat, 
     {
         ref var n = ref table.Next[s];
         var cold = table.Cold(s)!;
-        if (n.Task != (byte)CharacterTask.Attack && !cold.InCombat) return;
+        if (!Bodies.CharacterFacts.Fighting(n, cold)) return;
 
         if (cold.IsPlayer) combat.Disengage(world, new CharacterId(s, n.Generation));
         else world.Defer(new StopCommand([new CharacterId(s, n.Generation)]) { Tick = world.Tick + 1 });
