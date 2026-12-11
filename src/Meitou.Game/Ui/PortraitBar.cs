@@ -483,7 +483,7 @@ sealed class PortraitBar(PlayerInterface player)
 
     /// <summary>
     /// Dead, unconscious or carried: the down part of <see cref="IsFaded"/> and of <see cref="InDangerAway"/>'s test (<c>FUN_1404123a0</c>). Not
-    /// the simulation's <see cref="CharacterSnapshot.Down"/>, which also counts playing dead.
+    /// the simulation's <see cref="CharacterSnapshot.Down"/>, which also counts a character in ragdoll.
     /// </summary>
     static bool IsDownOrCarried(CharacterSnapshot m) => m.Body is { Dead: true } or { Unconscious: true } || !m.CarriedBy.IsNone;
 
