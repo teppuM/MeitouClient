@@ -1326,7 +1326,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         if ((uint)looker >= (uint)_slots.Length || _slots[looker].Senses is not { } b) return;
         if ((uint)target >= (uint)table.HighWater || !table.Next[target].Alive) return;
         if (table.Cold(looker) is not { } cold || table.Cold(target) is not { } tc) return;
-        if (tc.SlaveState == 1 && tc.SlaveOwner == cold.Faction && Locks.LockSystem.Chained(tc)) return;
+        if (OwnChained(tc, cold.Faction)) return;
 
         int k = b.IndexOf(target, table.Next[target].Generation);
         if (k < 0) return;
@@ -1822,7 +1822,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
 
         // The rest (relations, disguise, squad memory, contracts, campaigns) is worked out again on the looker's full looks only (engine choice, for
         // the look's cost; FullTags). An enemy since enslaved and chained by the looker's faction is worked out at once (#904).
-        if (s.FullTags || e.Base == SenseTag.None || e.Base == SenseTag.Enemy && OwnChained(ref s, c))
+        if (s.FullTags || e.Base == SenseTag.None || e.Base == SenseTag.Enemy && OwnChained(c, s.Faction))
         {
             e.Base = Regards(ref s, slot, c, at, out bool diplomat) ? diplomat ? SenseTag.Neutral : EnemyUnlessOwnSlave(ref s, slot, c)
                 : c.Faction == s.Faction || s.Relations.Contains(c.Faction) && s.Relations.IsAlly(s.Faction, c.Faction)
@@ -1842,7 +1842,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     /// </summary>
     static SenseTag EnemyUnlessOwnSlave(ref Scan s, int slot, CharacterCold c)
     {
-        if (!OwnChained(ref s, c)) return SenseTag.Enemy;
+        if (!OwnChained(c, s.Faction)) return SenseTag.Enemy;
 
         if (s.Squad >= 0) s.Effects?.Emit(s.Self, slot, UntagEffect, Dialogue.MemoryTag.TempEnemy);
         return SenseTag.Neutral;
@@ -1850,9 +1850,10 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
 
     /// <summary>
     /// <c>FUN_14032e2a0</c> with the slave state test beside it (<b>Verified</b>, decompile): a slave (state 1) with the chained flag
-    /// (<see cref="Locks.LockSystem.Chained"/>: shackles worn, picked open or not) whose owner faction is the looker's.
+    /// (<see cref="Locks.LockSystem.Chained"/>: shackles worn, picked open or not) whose owner faction is the looker's (<paramref name="faction"/>).
+    /// The one test of a looker's own chained slave; never write the three terms inline.
     /// </summary>
-    static bool OwnChained(ref Scan s, CharacterCold c) => c.SlaveState == 1 && c.SlaveOwner == s.Faction && Locks.LockSystem.Chained(c);
+    static bool OwnChained(CharacterCold c, int faction) => c.SlaveState == 1 && c.SlaveOwner == faction && Locks.LockSystem.Chained(c);
 
     /// <summary>
     /// The character in <paramref name="slot"/> fights the looker or is fought by it (last tick's fights).
