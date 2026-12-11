@@ -137,7 +137,7 @@ public sealed partial class PopulationSystem
         bool resume = ResidentSchedule && stored.Pinned && world.GameHours - stored.StoredHours >= ScheduleAfterHours;
         var squad = SpawnKept(
             world, stored, p.TemplateId, p.Faction, p.Origin, p.Id, p.Position, new Vector2(site.Position.X, site.Position.Z),
-            HomeRadiusRound(radius), p.Size);
+            SquadHomeRadius(radius), p.Size);
         if (squad is not null) squad.Resume = resume;
         return squad;
     }

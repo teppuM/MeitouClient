@@ -1985,7 +1985,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
     /// The home radius of a squad spawned within <paramref name="radius"/> of its centre (a town's <see cref="TownData.ScatterRadius"/>): 0.8 of it,
     /// at least 40. The one way to work it out; never write <c>Math.Max(radius * 0.8f, 40)</c> inline.
     /// </summary>
-    static float HomeRadiusRound(float radius) => Math.Max(radius * 0.8f, 40);
+    static float SquadHomeRadius(float radius) => Math.Max(radius * 0.8f, 40);
 
     /// <summary>
     /// A new squad for the built one, at its position, homed round the town (else its own spot) and in its home building.
@@ -2006,7 +2006,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
             Wild = wild,
             Position = new Vector3(built.Position.X, Ground(walk, built.Position.X, built.Position.Y, nearY), built.Position.Y),
             HomeCentre = site is null ? built.Position : new Vector2(site.Position.X, site.Position.Z),
-            HomeRadius = HomeRadiusRound(radius),
+            HomeRadius = SquadHomeRadius(radius),
             HomeBuilding = built.Home,
         };
     }

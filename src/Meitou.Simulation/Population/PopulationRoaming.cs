@@ -1309,7 +1309,7 @@ public sealed partial class PopulationSystem
             if (b.Saved is { } members && p.Saved is { } saved)
             {
                 squad = Saving.SavedCharacters.Spawn(world, p, saved, members, _data, _assembly, new Vector2(site.Position.X, site.Position.Z),
-                    HomeRadiusRound(radius));
+                    SquadHomeRadius(radius));
             }
             else squad = b.Squad is null ? null : SpawnSquad(world, b.Squad, site, radius, platoonId: p.Id);
         }
