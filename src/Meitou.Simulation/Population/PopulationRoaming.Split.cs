@@ -40,7 +40,7 @@ public sealed partial class PopulationSystem
     internal void SplitOnImprisonment(World world, CharacterCold captive)
     {
         if (captive.IsPlayer || world.Squads.Find(captive.SquadId) is not { Members.Count: > 1 } squad) return;
-        if (squad.Faction >= 0 && squad.Faction == PlayerFactionOf(world)) return;
+        if (squad.Faction >= 0 && squad.Faction == world.Player.FactionOr(_data)) return;
 
         var from = world.Platoons.Find(squad.PlatoonId) is { } p
             ? new SplitFrom(p.Origin, p.TemplateId, p.Faction, p.Key, PersistentPlatoon(p))
@@ -90,7 +90,7 @@ public sealed partial class PopulationSystem
         var table = world.Characters;
         if (c.CarriedBy.IsNone || !table.TryResolveNext(c.CarriedBy, out int slot) || table.Cold(slot) is not { } carrier) return false;
 
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         if (carrier.IsPlayer || player >= 0 && carrier.Faction == player) return true;
 
         var relations = _data.Relations;

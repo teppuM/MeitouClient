@@ -31,7 +31,7 @@ static class SightCrimes
         if (Slaves(world, talk, data, w, lc, t, tc)) return true;
 
         var crimes = world.SystemOf<CrimeSystem>();
-        if (SightSystem.OfPlayerFaction(world, tc) && crimes?.Trespasses(world, w, t) == true)
+        if (world.Player.OfFaction(tc) && crimes?.Trespasses(world, w, t) == true)
         {
             crimes.SetPending(world, t, CrimeCode.Trespassing, lc.Faction, world.Characters.IdOf(w), CrimeSystem.MinTimer);
             Intruder(world, talk, w, t, lc);
@@ -148,6 +148,6 @@ static class SightCrimes
         if (world.Sight.BuildingOf(t) != home || CrimeSystem.ChainedTo(world, world.Characters.IdOf(w), tc)) return false;
         if (talk.RegardsFriendly(world, w, t) || SquadRegistry.IsAnimal(tc) || tc.InSomething != HeldState.None) return false;
 
-        return SightSystem.OfPlayerFaction(world, tc) && !world.Fixtures.IsPublic(home);
+        return world.Player.OfFaction(tc) && !world.Fixtures.IsPublic(home);
     }
 }

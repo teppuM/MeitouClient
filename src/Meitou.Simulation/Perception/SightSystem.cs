@@ -254,7 +254,7 @@ public sealed class SightSystem(PopulationData data) : ITickSystem, IStateHashed
     /// </summary>
     void SeeFriend(World world, DialogueSystem talk, int slot, CharacterCold lc, int t, CharacterCold tc)
     {
-        if (InCampaign(world, lc) || tc.SlaveState == 1 || !OfPlayerFaction(world, tc) || !Allied(lc.Faction, tc.Faction)) return;
+        if (InCampaign(world, lc) || tc.SlaveState == 1 || !world.Player.OfFaction(tc) || !Allied(lc.Faction, tc.Faction)) return;
 
         talk.Say(world, slot, t, SeeAllyPlayer);
     }
@@ -373,11 +373,6 @@ public sealed class SightSystem(PopulationData data) : ITickSystem, IStateHashed
         c.SquadId >= 0 && world.Squads.Find(c.SquadId) is { PlatoonId: >= 0 } squad && world.Platoons.Find(squad.PlatoonId)?.Campaign is not null;
 
     /// <summary>
-    /// Of the player's faction (the faction's <c>+0x250</c>).
-    /// </summary>
-    internal static bool OfPlayerFaction(World world, CharacterCold c) => world.Player.Faction >= 0 && c.Faction == world.Player.Faction;
-
-    /// <summary>
     /// The same faction, or allied ones (<c>FUN_1406b2630</c>).
     /// </summary>
     bool Allied(int a, int b) => a == b || data.Relations.Contains(a) && data.Relations.Contains(b) && data.Relations.IsAlly(a, b);
@@ -386,7 +381,7 @@ public sealed class SightSystem(PopulationData data) : ITickSystem, IStateHashed
     /// A target of the player's faction whose faction the looker's is hostile to (<c>FUN_1406b26d0</c>).
     /// </summary>
     bool HostilePlayer(World world, CharacterCold lc, CharacterCold tc) =>
-        OfPlayerFaction(world, tc) && data.Relations.Contains(lc.Faction) && data.Relations.Contains(tc.Faction)
+        world.Player.OfFaction(tc) && data.Relations.Contains(lc.Faction) && data.Relations.Contains(tc.Faction)
         && data.Relations.IsHostile(lc.Faction, tc.Faction);
 
     #endregion

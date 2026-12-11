@@ -1997,8 +1997,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         var squad = cold.SquadId >= 0 ? world.Squads.Find(cold.SquadId) : null;
         bool real = !relations.Contains(cold.Faction) || !relations.Factions[cold.Faction].NotReal;
 
-        if (real && world.Player.Faction >= 0 && tc.Faction == world.Player.Faction && squad?.HomeBuilding is { } home
-            && world.Sight.BuildingOf(t) == home.Key)
+        if (real && world.Player.OfFaction(tc) && squad?.HomeBuilding is { } home && world.Sight.BuildingOf(t) == home.Key)
         {
             return SenseLifeHomeUnits;
         }

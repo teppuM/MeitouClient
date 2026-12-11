@@ -1728,7 +1728,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     (TownPlaces Places, int Key, bool Random) ShopTown(World world, int slot, int town)
     {
         var cold = world.Characters.Cold(slot);
-        if (cold is null || cold.Faction == PlayerFactionOf(world)) return (Places(town), town, RandomShopping(world, town));
+        if (cold is null || cold.Faction == world.Player.FactionOr(data)) return (Places(town), town, RandomShopping(world, town));
 
         var status = cold.StatusTown.IsNone
             ? StatusTownAt(data, world, world.Characters.Previous[slot].Position, CampaignTown.None) : cold.StatusTown;
@@ -1737,11 +1737,6 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
 
         return (TownPlaceIndex.None, -1, false);
     }
-
-    /// <summary>
-    /// The player's faction: the world's, else the data's (-1: none).
-    /// </summary>
-    int PlayerFactionOf(World world) => world.Player.FactionOr(data);
 
     /// <summary>
     /// Whether the random pick of goal 118 runs in <paramref name="town"/>: its finder <c>FUN_1409fc1b0</c> is called only when the faction of the
@@ -4450,7 +4445,8 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     {
         var table = world.Characters;
         if (!table.TryResolveNext(squad.Members[k], out int s) || !table.Next[s].Alive || table.Cold(s) is not { } cold) return;
-        if (!cold.IsPlayer && (PlayerFactionOf(world) is var faction && (faction < 0 || cold.Faction != faction))) return;   // setupAI's branch: the faction's
+        if (!cold.IsPlayer && (world.Player.FactionOr(data) is var faction && (faction < 0 || cold.Faction != faction)))
+            return;   // setupAI's branch: the faction's
         if (cold.Ai is { PlayerSide: true } held && ReferenceEquals(held.Squad, squad)) return;
 
         if (cold.Ai?.Duty is not null) _duties?.Release(world, s, DutyEnd.Replanned);
@@ -4707,7 +4703,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
 
         var senses = _aggro?.SensesOf(slot);
         float cut = TurretCut(senses);
-        if (cold.Faction == PlayerFactionOf(world))
+        if (cold.Faction == world.Player.FactionOr(data))
         {
             if (!PlayerSideTurretWanted(cold, out bool queued, out bool job)) return 0;
             if (queued) return 1;

@@ -304,11 +304,6 @@ public sealed partial class PopulationSystem : IStateHashed
     public CampaignData? CampaignOf(string id) => (_campaignDb ??= new CampaignDatabase(_data.Db)).Find(id, !CampaignAncestorsOnce);
 
     /// <summary>
-    /// The player's faction: the world's, else the data's.
-    /// </summary>
-    int PlayerFactionOf(World world) => world.Player.FactionOr(_data);
-
-    /// <summary>
     /// The managers, made once: each faction's <c>campaigns</c> list known, the first roll 6 h on; then a loaded save's war states over them, and
     /// the squads of the campaign platoons it links whose package already started take the start's copies (<see cref="Ai.AiSystem.WarLinked"/>).
     /// </summary>
@@ -491,7 +486,7 @@ public sealed partial class PopulationSystem : IStateHashed
         string? name = world.Buildings.FindTown(t.PlayerTown)?.Name;
         if (name is not null) return name;
 
-        return PlayerFactionOf(world) is >= 0 and var pf ? _data.Factions[pf].Name : "";
+        return world.Player.FactionOr(_data) is >= 0 and var pf ? _data.Factions[pf].Name : "";
     }
 
     /// <summary>
@@ -503,7 +498,7 @@ public sealed partial class PopulationSystem : IStateHashed
         if (t.Site >= 0) return _data.Sites[t.Site].Town.ShownName();
         if (world.Buildings.FindTown(t.PlayerTown) is { } town) return world.ShownName(town);
 
-        return PlayerFactionOf(world) is >= 0 and var pf ? World.ShownName(_data.Factions[pf]) : "";
+        return world.Player.FactionOr(_data) is >= 0 and var pf ? World.ShownName(_data.Factions[pf]) : "";
     }
 
     /// <summary>
@@ -522,7 +517,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     internal bool OfPlayerFaction(World world, CampaignTown t)
     {
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         if (player < 0 || t.Nest > 0) return false;
         if (t.Site >= 0) return t.Site < _data.SiteFactions.Count && _data.SiteFactions[t.Site] == player;
 
@@ -571,7 +566,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     void RecalculateLevelAtFocus(World world)
     {
-        if (_focus is not { } focus || PlayerFactionOf(world) is not (>= 0 and var player)) return;
+        if (_focus is not { } focus || world.Player.FactionOr(_data) is not (>= 0 and var player)) return;
 
         var owned = world.Fixtures.OwnedProperties(player);
         bool Bought(TownSite site) => owned.Count > 0 && site.Buildings.Any(b => owned.Contains(b.Key));
@@ -651,7 +646,7 @@ public sealed partial class PopulationSystem : IStateHashed
     /// </summary>
     void Roll(World world, WarManager m, double at, double now)
     {
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         if (player < 0) return;
 
         int living = -1;
@@ -787,7 +782,7 @@ public sealed partial class PopulationSystem : IStateHashed
             all.Add(CampaignTown.OfSite(site.Index));
         }
 
-        if (enemy != PlayerFactionOf(world)) return all;
+        if (enemy != world.Player.FactionOr(_data)) return all;
 
         foreach (var town in world.Buildings.Towns)
             if (town.Owner == enemy && TownTwins.SiteOf(_data, town) < 0) all.Add(CampaignTown.OfPlayer(town.Number));
@@ -826,7 +821,7 @@ public sealed partial class PopulationSystem : IStateHashed
         if (t.Site >= 0)
         {
             if (!_active.Contains(_data.Sites[t.Site].Zone)) return false;
-            if (PlayerFactionOf(world) is not (>= 0 and var player) || _data.SiteFactions[t.Site] != player)
+            if (world.Player.FactionOr(_data) is not (>= 0 and var player) || _data.SiteFactions[t.Site] != player)
                 return true;
         }
 
@@ -856,7 +851,7 @@ public sealed partial class PopulationSystem : IStateHashed
         var town = world.Buildings.FindTown(number);
         if (town is not null && TownTwins.SiteOf(_data, town) is >= 0 and var site) return _levels.Of(world, site);
 
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         return TownLevels.Level(_data.Db, world.Buildings.All
             .Where(b => b.Town == number && b.Owner == player)
             .Select(static b => b.Record));
@@ -926,7 +921,7 @@ public sealed partial class PopulationSystem : IStateHashed
             PhaseStart = now,
             Required = (int)(c.NumForces * _settings.RaidSizeMult),
         };
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         Gather(world, m, c, inst);
         if (inst.Men <= inst.Required)
         {
@@ -2140,7 +2135,7 @@ public sealed partial class PopulationSystem : IStateHashed
     {
         if (_wars is null) return false;   // no war manager made yet (the AI can ask before the population's first check)
 
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         foreach (var m in _wars)
         {
             foreach (var a in m.Actives)

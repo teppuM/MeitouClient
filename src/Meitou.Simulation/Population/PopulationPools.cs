@@ -158,7 +158,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     public void Died(World world, in CharacterDeath death)
     {
-        if (death.OffScreen || death.Faction == PlayerFactionOf(world)) return;
+        if (death.OffScreen || death.Faction == world.Player.FactionOr(_data)) return;
         if (!world.Characters.TryResolveNext(death.Victim, out int slot) || world.Characters.Cold(slot) is not { } cold) return;
         if (world.Squads.Find(cold.SquadId) is not { } squad) return;
 
@@ -461,7 +461,7 @@ public sealed partial class PopulationSystem
     {
         if (p.Origin != site || p.Dead || p.Wild || p.Guest || p.Campaign is not null) return false;
 
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         bool playerTown = player >= 0 && _data.SiteFactions[site] == player;
         if ((player >= 0 && p.Faction == player) != playerTown) return false;
 

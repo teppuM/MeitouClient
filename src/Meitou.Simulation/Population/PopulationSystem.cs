@@ -660,7 +660,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
 
         // A platoon of the player's faction asks for the box round its place as a player character does, unloaded (FUN_1407ebf30) or loaded
         // (FUN_1404ffad0, both call FUN_140a0f640), so it is made and stays active.
-        if (world.Platoons.Count > 0 && PlayerFactionOf(world) is >= 0 and var player)
+        if (world.Platoons.Count > 0 && world.Player.FactionOr(_data) is >= 0 and var player)
         {
             foreach (var p in world.Platoons.All)
                 if (p.Faction == player) ZoneActivation.AddZonesAround(new Vector3(p.Position.X, 0, p.Position.Y), ring, _boxZones);
@@ -896,7 +896,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
 
         // Taken here, not on the build thread: the buildings the player owns house no residents, nor does a town of the player's faction but a
         // code mod's guests (docs/game/factions-squads-towns.md "Town residents").
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         var owned = world.Fixtures.PlayerOwnedIn(_data, site.Index, player);
         var admit = _data.ResidentAdmit(site.Index, player);
         if (_work is null)
@@ -984,7 +984,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
     /// Whether <paramref name="site"/> belongs to the player's faction (the original never replaces such a town).
     /// </summary>
     bool PlayersTown(World world, TownSite site) =>
-        site.Index < _data.SiteFactions.Count && _data.SiteFactions[site.Index] is >= 0 and var f && f == PlayerFactionOf(world);
+        site.Index < _data.SiteFactions.Count && _data.SiteFactions[site.Index] is >= 0 and var f && f == world.Player.FactionOr(_data);
 
     /// <summary>
     /// Puts <paramref name="version"/> in the town's place (null: back to its own record; the record itself, as an override naming its own TOWN

@@ -559,7 +559,7 @@ public sealed partial class AiSystem
     {
         var table = world.Characters;
         var prev = table.Previous;
-        bool player = me.IsPlayer || me.Faction == PlayerFactionOf(world);
+        bool player = me.IsPlayer || me.Faction == world.Player.FactionOr(data);
         int best = -1;
         float value = 0, first = 0;
         bool slaveChecked = false, slaveAllowed = false;
@@ -954,7 +954,7 @@ public sealed partial class AiSystem
         var status = me.StatusTown.IsNone ? StatusTownAt(data, world, here, CampaignTown.None) : me.StatusTown;
         var found = GuardCandidates(world, slot, me, mind, status);
         if (found.Count == 0) return null;
-        if (me.Faction == PlayerFactionOf(world)) return PlayerTurretPick(world, slot, me, found);
+        if (me.Faction == world.Player.FactionOr(data)) return PlayerTurretPick(world, slot, me, found);
 
         var best = found[0];
         foreach (var t in found)

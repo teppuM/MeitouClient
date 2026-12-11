@@ -258,8 +258,8 @@ public static partial class SaveCapture
         world.Fixtures.WriteResidents(data, buildings);
         world.Fixtures.WriteOwners(data, buildings);
         ResearchSave.Write(game.Research, world.Research, data.Db);
-        var outposts = data.PlayerFaction >= 0
-            ? BuildingSave.Write(game, world, data.Factions[data.PlayerFaction].Id, options.Seed, data.Db)
+        var outposts = data.PlayerFactionId is { } id
+            ? BuildingSave.Write(game, world, id, options.Seed, data.Db)
             : new Dictionary<int, Hand>();
 
         // Again, with the states of the buildings first written now (job targets name them by handle).

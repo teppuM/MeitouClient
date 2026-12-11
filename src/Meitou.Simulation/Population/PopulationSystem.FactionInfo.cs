@@ -14,7 +14,7 @@ public sealed partial class PopulationSystem
     public List<FactionInfoLine> UpcomingEvents(World world, Func<int, string?> factionName)
     {
         var lines = new List<FactionInfoLine>();
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         foreach (var war in Wars)
         {
             if (war.Actives.Count == 0 && war.Requests.Count == 0) continue;

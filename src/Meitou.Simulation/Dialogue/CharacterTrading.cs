@@ -152,7 +152,7 @@ sealed class CharacterTrading(DialogueSystem system, PopulationData data)
     public static long PurchasePrice(World world, CharacterCold c, int priceOverride)
     {
         long price = priceOverride > 0 ? priceOverride : SlaveValue(c);
-        return world.Player.Faction >= 0 && c.Faction == world.Player.Faction ? price * 2 : price;
+        return world.Player.OfFaction(c) ? price * 2 : price;
     }
 
     /// <summary>

@@ -413,7 +413,7 @@ public sealed partial class PopulationSystem
         if (PlatoonContracts.EmployerGoal(world, p, _data, _settings.RoamArrivalRadius) is not { } contract) return false;
 
         p.Job = contract.Job;
-        if (contract.At is not { } target || p.Faction >= 0 && p.Faction == PlayerFactionOf(world) || p.Captive || WaitsToLoad(p.Position))
+        if (contract.At is not { } target || p.Faction >= 0 && p.Faction == world.Player.FactionOr(_data) || p.Captive || WaitsToLoad(p.Position))
             return true;
 
         var goal = p.RouteGoal is { } last && Vector2.Distance(last, target) < ModFollowSlack ? last : target;
@@ -427,7 +427,7 @@ public sealed partial class PopulationSystem
     /// player's faction, one off the zone grid or inside the trimmed box of a loaded zone (it waits to be made), and one left with a member caged
     /// (or, Meitou, loaded with them all caged: <see cref="Platoon.CagedAtLoad"/>).
     /// </summary>
-    bool StandsStill(World world, Platoon p) => p.Faction >= 0 && p.Faction == PlayerFactionOf(world) || p.Captive || WaitsToLoad(p.Position);
+    bool StandsStill(World world, Platoon p) => p.Faction >= 0 && p.Faction == world.Player.FactionOr(_data) || p.Captive || WaitsToLoad(p.Position);
 
     /// <summary>
     /// A stand-in stops off the zone grid and inside the trimmed box of a loaded zone, where it waits to be made (<c>FUN_1407ee790</c>,
@@ -695,7 +695,7 @@ public sealed partial class PopulationSystem
     bool SquadCarriesPlayer(World world, Squad squad)
     {
         var table = world.Characters;
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         foreach (var m in squad.Members)
         {
             if (!table.TryResolveNext(m, out int slot) || table.Cold(slot) is not { } c || c.Carrying.IsNone) continue;
@@ -739,7 +739,7 @@ public sealed partial class PopulationSystem
         }
 
         p.Position = PlatoonPosition(world, squad, p.Position);
-        if (!p.Dead && (p.Faction < 0 || p.Faction != PlayerFactionOf(world)) && AllDead(world, squad)) DeclareDead(p);
+        if (!p.Dead && (p.Faction < 0 || p.Faction != world.Player.FactionOr(_data)) && AllDead(world, squad)) DeclareDead(p);
 
         // Away from every active zone for long enough: only the stand-in goes on.
         if (Wanted(world, p) || SquadCarriesPlayer(world, squad) || MemberDownInZone(world, p, squad)) p.UnloadAtTick = -1;
@@ -1228,7 +1228,7 @@ public sealed partial class PopulationSystem
         }
 
         // A player-owned platoon with nobody to bring is never filled from its template (FUN_1404ffad0, Verified): it is removed.
-        if (p.Faction >= 0 && p.Faction == PlayerFactionOf(world))
+        if (p.Faction >= 0 && p.Faction == world.Player.FactionOr(_data))
         {
             world.Platoons.Remove(p.Id, PlatoonGone.NoMembers);
             return;
@@ -1370,7 +1370,7 @@ public sealed partial class PopulationSystem
     /// </summary>
     void MoveOutOfPlayerWalls(World world, Squad squad)
     {
-        int player = PlayerFactionOf(world);
+        int player = world.Player.FactionOr(_data);
         if (player < 0 || squad.Faction == player || world.SystemOf<Locks.LockSystem>()?.Regions is not { } regions) return;
         var place = squad.Position;
         if (AiSystem.TownAt(_data, world, place) is not { IsNone: false } town || town.Owner(world, _data) != player || regions.CodeAt(place) != 0)
@@ -1816,7 +1816,7 @@ public sealed partial class PopulationSystem
     {
         if (_fighting || world.Characters.Phase == TablePhase.Parallel) return false;
         if (world.Platoons.Find(platoon) is not { Pinned: false, State: not PlatoonState.Activating } p) return false;
-        if (p.Faction >= 0 && p.Faction == PlayerFactionOf(world)) return false;
+        if (p.Faction >= 0 && p.Faction == world.Player.FactionOr(_data)) return false;
 
         Despawn(world, p, why: PlatoonGone.ByMod);
         return true;

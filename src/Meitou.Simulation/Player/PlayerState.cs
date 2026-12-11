@@ -34,6 +34,12 @@ public sealed class PlayerState
     internal int FactionOr(PopulationData data) => Faction >= 0 ? Faction : data.PlayerFaction;
 
     /// <summary>
+    /// Whether <paramref name="c"/> is of the player's faction (the faction's <c>+0x250</c>); false without one. The one way to ask that;
+    /// never write <c>world.Player.Faction &gt;= 0 &amp;&amp; c.Faction == world.Player.Faction</c> inline.
+    /// </summary>
+    internal bool OfFaction(CharacterCold c) => Faction >= 0 && c.Faction == Faction;
+
+    /// <summary>
     /// Whether <paramref name="c"/> is of the player's side: one of the player's characters or of the player's faction (the original's
     /// <c>isWithThePlayer</c>, <c>FUN_140856bc0</c>; its owner path, a slave's or a pet's, is not modelled). False for none.
     /// </summary>
