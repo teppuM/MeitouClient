@@ -598,7 +598,7 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
             StateType.IsChained => LockSystem.Chained(c),
             StateType.IsItemLootable when ask.Type == TaskType.EatFoodOnGround => c is not null && CarrySystem.CanBeLooted(c) && c.CarriedBy.IsNone,
             StateType.IsSubjectInInventory when ask.Type == TaskType.EatFoodOnGround => false,
-            StateType.IsTargetRestrainedOrKo => c is not null && (c.Medical is { Dead: true } || CharacterFacts.Down(c) || c.InSomething != HeldState.None),
+            StateType.IsTargetRestrainedOrKo => c is not null && (CharacterFacts.Down(c) || c.InSomething != HeldState.None),
             _ => null,
         };
     }

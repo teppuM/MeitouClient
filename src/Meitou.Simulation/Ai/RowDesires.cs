@@ -213,7 +213,7 @@ internal sealed class RowDesires(AiSystem ai)
     /// knocked-out and dead bytes clear, not carried, and the starvation knock-out test false, which Meitou's medical tick folds into the knock-out
     /// itself (<c>FUN_140644320</c> passes the character out as it answers true).
     /// </summary>
-    internal static bool CanGetUp(CharacterCold cold) => cold.Medical is not { Unconscious: true } and not { Dead: true } && cold.CarriedBy.IsNone;
+    internal static bool CanGetUp(CharacterCold cold) => cold.Medical is not { Incapacitated: true } && cold.CarriedBy.IsNone;
 
     /// <summary>
     /// Row 52's posture test (<c>FUN_140598cc0</c>, <b>Verified</b>: 0 for a posture above 2 while not getting up, Character <c>+0x278</c>):

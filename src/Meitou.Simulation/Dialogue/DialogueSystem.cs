@@ -658,7 +658,7 @@ public sealed partial class DialogueSystem : ITickSystem, IStateHashed, IDialogu
     static void FaceOnce(World world, int owner, CharacterId other)
     {
         var table = world.Characters;
-        if (table.Cold(owner) is not { CarriedBy.IsNone: true } oc || oc.Medical is { Incapacitated: true }) return;
+        if (table.Cold(owner) is not { } oc || !CharacterFacts.Conscious(oc)) return;
         if (!table.TryResolveNext(other, out int o) || o == owner) return;
 
         DialogueOrders.Face(table, owner, table.Next[o].Position);

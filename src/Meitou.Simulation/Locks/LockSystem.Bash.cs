@@ -498,7 +498,7 @@ public sealed partial class LockSystem
     /// Whether the character can work a lock with its hands: conscious, not carried or carrying, one arm working.
     /// </summary>
     static bool CanWorkLock(CharacterCold c) =>
-        c.Medical is not { Incapacitated: true } && c.CarriedBy.IsNone && c.Carrying.IsNone && c.Medical?.Aggregates().BothArmsDisabled != true;
+        Bodies.CharacterFacts.Conscious(c) && c.Carrying.IsNone && c.Medical?.Aggregates().BothArmsDisabled != true;
 
     /// <summary>
     /// 81 / 287 Bashing door may serve (<b>Verified</b>, row table): the door is not its own (70) and its faction is no ally of the walker's (128),

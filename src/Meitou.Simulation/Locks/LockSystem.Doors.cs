@@ -284,7 +284,7 @@ public sealed partial class LockSystem
             ref var n = ref next[s];
             if (world.Fixtures.Find(job.Door) is not { Kind: FixtureKind.Door or FixtureKind.Cage, DoorBroken: false, Lock: { } l } door
                     || job.Lock == l.EffectivelyLocked
-                || c.Medical is { Incapacitated: true } || !c.CarriedBy.IsNone || c.IsImprisoned || c.InCombat
+                || !Bodies.CharacterFacts.Conscious(c) || c.IsImprisoned || c.InCombat
                         || n.Task is not ((byte)CharacterTask.Idle or (byte)CharacterTask.GoTo))
             {
                 c.DoorJob = null;

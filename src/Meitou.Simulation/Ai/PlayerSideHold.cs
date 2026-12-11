@@ -15,7 +15,7 @@ internal static class PlayerSideHold
     /// Whether nothing outside the chooser holds the character: not imprisoned, not carried and not knocked out. The same exits as an NPC's
     /// (<see cref="AiSystem.Holds"/>); a flight is its goal's task, no exit.
     /// </summary>
-    public static bool Free(CharacterCold cold) => !cold.IsImprisoned && cold.CarriedBy.IsNone && cold.Medical is not { Incapacitated: true };
+    public static bool Free(CharacterCold cold) => Bodies.CharacterFacts.Free(cold);
 
     /// <summary>
     /// Whether the goal its chooser picked holds the character now: it has one (a source's pick leaves none), and the task is the AI's own: an engine

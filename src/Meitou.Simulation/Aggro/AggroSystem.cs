@@ -1331,7 +1331,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
         e.Tags = (e.Tags & ~(SenseTag.Ally | SenseTag.Neutral)) | SenseTag.Enemy;
         b.EntryList[k] = e;
 
-        if (CharacterFacts.Down(tc) || tc.Medical is { Dead: true }) return;
+        if (CharacterFacts.Down(tc)) return;
 
         b.Enemies++;
         if (tc.IsImprisoned) b.CagedEnemies++;
@@ -1809,7 +1809,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     static SenseTag TagOf(ref Scan s, ref SenseEntry e, int slot, CharacterCold c, Vector3 at)
     {
         var tags = SenseTag.None;
-        if (CharacterFacts.Down(c) || c.Medical is { Dead: true }) tags |= SenseTag.Ko;
+        if (CharacterFacts.Down(c)) tags |= SenseTag.Ko;
         if (c.IsImprisoned) tags |= SenseTag.Imprisoned;
         if (Fighting(ref s, slot)) return tags | EnemyUnlessOwnSlave(ref s, slot, c);
 
@@ -1933,7 +1933,7 @@ public sealed class AggroSystem(FactionRelations relations, AggroSettings? setti
     /// </summary>
     static void Count(ref Scan s, in SenseEntry e, CharacterCold c)
     {
-        if (CharacterFacts.Down(c) || c.Medical is { Dead: true }) return;
+        if (CharacterFacts.Down(c)) return;
 
         if ((e.Tags & SenseTag.Enemy) != 0)
         {

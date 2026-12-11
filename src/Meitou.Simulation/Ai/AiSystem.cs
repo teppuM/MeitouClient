@@ -711,8 +711,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
     /// chained repertoire, so only the rows registered for it plan): a full mind of its own, awake, not carried and held by no order.
     /// </summary>
     internal static bool CagedMind(CharacterCold cold) =>
-        cold is { IsImprisoned: true, IsPlayer: false, Ai.Player: false }
-        && cold.CarriedBy.IsNone && cold.Medical is not { Incapacitated: true } && !DecisionSystem.Ordered(cold);
+        cold is { IsImprisoned: true, IsPlayer: false, Ai.Player: false } && Bodies.CharacterFacts.Conscious(cold) && !DecisionSystem.Ordered(cold);
 
     /// <summary>
     /// Whether an engine goal may hold the character (<see cref="DutyGoals"/>): the AI runs it (<see cref="Holds"/>), or it thinks in its cage

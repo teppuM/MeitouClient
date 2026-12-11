@@ -2141,7 +2141,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         foreach (var m in squad.Members)
         {
             if (table.TryResolveNext(m, out int slot) && table.Cold(slot) is { } cold)
-                ReleaseUnique(world, cold.RecordId, m, killed || cold.DiedTick >= 0 || cold.Medical is { Dead: true }, cold.Faction);
+                ReleaseUnique(world, cold.RecordId, m, killed || CharacterFacts.HasDied(cold), cold.Faction);
         }
     }
 
@@ -2182,7 +2182,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
                 continue;
             }
 
-            bool dead = cold.DiedTick >= 0 || cold.Medical is { Dead: true };
+            bool dead = CharacterFacts.HasDied(cold);
             if (dead)
             {
                 if (e.State != UniqueState.Dead) uniques.Died(recordId, false, cold.Faction);

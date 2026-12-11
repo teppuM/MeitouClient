@@ -1487,7 +1487,7 @@ public sealed class TradeSystem : ITickSystem, ITradeSource
     bool CanOpen(CharacterTable table, CharacterCold cc, int t)
     {
         var tc = table.Cold(t)!;
-        if (cc.Medical is { Dead: true } or { Incapacitated: true }) return false;
+        if (cc.Medical is { Incapacitated: true }) return false;
         if (tc.Medical is { Incapacitated: true } || tc.InCombat || tc.IsImprisoned || Carrying.CarrySystem.Asleep(table, t)) return false;
 
         return !AggroSystem.IsEnemy(_data.Relations, cc.Faction, tc.Faction);

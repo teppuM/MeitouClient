@@ -1002,7 +1002,7 @@ public sealed partial class PopulationSystem
         int n = 0;
         foreach (var m in squad.Members)
         {
-            if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } cold || cold.DiedTick >= 0 || cold.Medical is { Dead: true }) continue;
+            if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } cold || Bodies.CharacterFacts.HasDied(cold)) continue;
             sum += new Vector2(table.Previous[s].Position.X, table.Previous[s].Position.Z);
             n++;
         }
@@ -1018,7 +1018,7 @@ public sealed partial class PopulationSystem
         var table = world.Characters;
         foreach (var m in squad.Members)
         {
-            if (table.TryResolveNext(m, out int s) && table.Cold(s) is { } cold && cold.DiedTick < 0 && cold.Medical is not { Dead: true })
+            if (table.TryResolveNext(m, out int s) && table.Cold(s) is { } cold && !Bodies.CharacterFacts.HasDied(cold))
                 return false;
         }
 

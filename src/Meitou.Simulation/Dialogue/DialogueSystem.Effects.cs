@@ -487,7 +487,7 @@ public sealed partial class DialogueSystem
         for (int i = 0; i < table.HighWater; i++)
         {
             if (!table.Next[i].Alive || table.Cold(i) is not { Medical.Dead: false } c || c.Faction != tc.Faction || c.SlaveState != 0) continue;
-            if (c.Fighter?.IsAnimal == true || c.Appearance?.Animal is not null || c.Race is null
+            if (Bodies.CharacterFacts.Animal(c) || c.Race is null
                 || _dialogue.RaceMatches(c.Race.StringId, race.StringId))
             {
                 continue;

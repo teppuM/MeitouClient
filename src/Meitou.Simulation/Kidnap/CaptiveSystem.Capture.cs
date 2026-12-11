@@ -195,8 +195,7 @@ public sealed partial class CaptiveSystem
     {
         var table = world.Characters;
         if (v == self || !table.Next[v].Alive || table.Cold(v) is not { } c || !Down(c)) return false;
-        if (!c.CarriedBy.IsNone || c.InSomething != HeldState.None || c.IsImprisoned || c.Fighter is { IsAnimal: true }
-                || c.Appearance?.Animal is not null || c.Race is null)
+        if (!c.CarriedBy.IsNone || c.InSomething != HeldState.None || c.IsImprisoned || CharacterFacts.Animal(c) || c.Race is null)
             return false;
 
         var id = table.IdOf(v);

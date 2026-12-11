@@ -251,7 +251,7 @@ public sealed partial class LockSystem
             if (!next[s].Alive || table.Cold(s) is not { Shackles: { } job } c) continue;
             bool putOn = job.Work == ShackleWork.PutOn;
             Items.ItemInstance? item = null;
-            if (c.Medical is { Incapacitated: true } || !c.CarriedBy.IsNone || !table.TryResolveNext(job.Wearer, out int w)
+            if (!CharacterFacts.Conscious(c) || !table.TryResolveNext(job.Wearer, out int w)
                 || (putOn ? !CanBeShackled(table.Cold(w), next[w].Alive) || (item = CarriedShackles(c)) is null
                         : (item = WornShackles(table.Cold(w))) is null))
             {

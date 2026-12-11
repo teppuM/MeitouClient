@@ -301,7 +301,7 @@ internal sealed class ArrestGoals(ArrestSystem arrests)
         act.Time += world.TickSeconds;
         return act.Work switch
         {
-            Work.Fight => table.Next[g].Task == (byte)CharacterTask.Attack || table.Cold(g)!.InCombat || act.Time < 1,
+            Work.Fight => CharacterFacts.Fighting(table.Next[g], table.Cold(g)!) || act.Time < 1,
             Work.Strip => StepStrip(world, g, t, act),
             _ => Lifting(world, g, act),
         };

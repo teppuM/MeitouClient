@@ -624,7 +624,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
         var table = world.Characters;
         if (!table.TryResolveNext(b.Witness, out int g) || !table.TryResolveNext(b.Culprit, out int t) || !Suspect(world, t)) return;
         var gc = table.Cold(g)!;
-        bool fighting = table.Next[g].Task == (byte)CharacterTask.Attack || gc.InCombat;
+        bool fighting = CharacterFacts.Fighting(table.Next[g], gc);
         if (!fighting && Talks) return;   // the witness's dialogue event (CrimeSystem) decides, as the spotting's does
         if (fighting ? !Crimes.IsPoliceLike(world, gc) || Busy(b.Witness) || gc.Medical is { Incapacitated: true } : !FreeGuard(world, g)) return;
         OrderArrest(world, g, t, CapturesInTown(world, b.Witness, table.Cold(t)!));
@@ -1002,7 +1002,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
         bool capture = order.Row == TaskType.LiftPersonSnatchingAllowedInTownOnly;
         if (!table.TryResolveNext(order.Target, out int t) || t == slot || table.Cold(t) is not { IsImprisoned: false } tc) return OrderCheck.Gone;
         if (capture && tc.Medical is { Dead: true }) return OrderCheck.Gone;
-        if (c.Medical is { Incapacitated: true } || !c.CarriedBy.IsNone) return OrderCheck.Blocked();
+        if (!CharacterFacts.Conscious(c)) return OrderCheck.Blocked();
 
         return capture && !TargetInTown(world, slot, order) ? OrderCheck.Blocked() : OrderCheck.Run;
     }
@@ -1242,7 +1242,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
     {
         // State 7 (isTargetDown, FUN_14099a5a0) holds for a carried character too, conscious or not: snatch it instead of fighting.
         if (DownedOrCarried(tc)) return StepTargetDown(world, a, g, gc, dt);
-        if (gn.Task == (byte)CharacterTask.Attack || gc.InCombat || a.Time < 1) return true;
+        if (CharacterFacts.Fighting(gn, gc) || a.Time < 1) return true;
         if (LostTarget(world, g, a.Target)) return End(world, a, ArrestEventKind.GaveUp);
 
         a.Time = 0;

@@ -1030,7 +1030,7 @@ internal static class SavedCharacters
             m.Look = cold.Appearance;
             m.Race = cold.BaseRace;
             m.Bounties = cold.Bounties;
-            if (cold.DiedTick >= 0 || cold.Medical is { Dead: true }) m.Dead = true;
+            if (CharacterFacts.HasDied(cold)) m.Dead = true;
 
             m.Live = CharacterId.None;
         }

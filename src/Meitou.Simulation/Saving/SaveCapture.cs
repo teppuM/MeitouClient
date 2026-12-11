@@ -1589,7 +1589,7 @@ public static partial class SaveCapture
     {
         var table = world.Characters;
         var present = members.Where(table.IsAlive).ToList();
-        if (present.Any(m => table.Cold(m.Slot) is { DiedTick: < 0, Medical: not { Dead: true } })) return true;
+        if (present.Any(m => table.Cold(m.Slot) is { } c && !CharacterFacts.HasDied(c))) return true;
 
         return KeepsDead(world, present, at);
     }

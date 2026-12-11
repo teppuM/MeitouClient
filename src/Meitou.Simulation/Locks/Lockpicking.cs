@@ -78,8 +78,7 @@ public sealed class Lockpicking(GameConstants constants, BodyOptions options)
     /// </summary>
     public bool Allowed(CharacterCold picker, int level)
     {
-        if (picker.Medical is { Incapacitated: true } || !picker.CarriedBy.IsNone || !picker.Carrying.IsNone)
-            return false;
+        if (!CharacterFacts.Conscious(picker) || !picker.Carrying.IsNone) return false;
 
         if (picker.Medical?.Aggregates().BothArmsDisabled == true) return false;
 

@@ -112,6 +112,20 @@ public static class CharacterFacts
     public static bool Standing(CharacterCold c) => c.Medical is not { Incapacitated: true };
 
     /// <summary>
+    /// Free to act: not imprisoned, and <see cref="Conscious"/> (not dead, unconscious or carried; a character with no medical state counts as
+    /// awake). The one way to ask it; never write <c>!IsImprisoned &amp;&amp; CarriedBy.IsNone &amp;&amp; Medical is not { Incapacitated: true }</c>
+    /// inline.
+    /// </summary>
+    public static bool Free(CharacterCold c) => !c.IsImprisoned && Conscious(c);
+
+    /// <summary>
+    /// Dead by either record: the body step's <see cref="CharacterCold.DiedTick"/> is set, or the medical state is dead already (a hit kills at
+    /// once, and <see cref="CharacterCold.DiedTick"/> follows only at the character's next body step, <see cref="BodySystem"/>). The one way to ask
+    /// it; never write <c>DiedTick &gt;= 0 || Medical is { Dead: true }</c> inline.
+    /// </summary>
+    public static bool HasDied(CharacterCold c) => c.DiedTick >= 0 || c.Medical is { Dead: true };
+
+    /// <summary>
     /// Plans with the animal repertoire (<see cref="Repertoire.Animal"/>, <see cref="SquadRegistry.IsAnimal"/>).
     /// </summary>
     public static bool Animal(CharacterCold c) => SquadRegistry.IsAnimal(c);
@@ -329,9 +343,15 @@ public static class CharacterFacts
     public static bool SquadFighting(CharacterTable table, Squad squad)
     {
         foreach (var m in squad.Members)
-            if (table.TryResolveNext(m, out int s) && (table.Cold(s)!.InCombat || table.Next[s].Task == (byte)CharacterTask.Attack)) return true;
+            if (table.TryResolveNext(m, out int s) && Fighting(table.Next[s], table.Cold(s)!)) return true;
         return false;
     }
+
+    /// <summary>
+    /// The character fights: in combat (<see cref="CharacterCold.InCombat"/>) or running the attack task. The one way to ask it; never write
+    /// <c>InCombat || Task == Attack</c> inline.
+    /// </summary>
+    public static bool Fighting(in CharacterHot n, CharacterCold c) => c.InCombat || n.Task == (byte)CharacterTask.Attack;
 
     /// <summary>
     /// The character's senses (<c>SensoryData</c>, Character vfunc 0x68; docs/game/perception.md "Senses"), as of its last look

@@ -2073,7 +2073,7 @@ public sealed partial class PopulationSystem : IStateHashed
         foreach (var cold in PlayersAt(world, t))
         {
             all++;
-            if (cold.DiedTick < 0 && cold.Medical is not { Unconscious: true } and not { Dead: true }) up++;
+            if (cold.DiedTick < 0 && cold.Medical is not { Incapacitated: true }) up++;
         }
 
         return (all, up);

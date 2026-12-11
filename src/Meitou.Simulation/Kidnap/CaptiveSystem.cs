@@ -951,7 +951,7 @@ public sealed partial class CaptiveSystem(PopulationData data, CombatSystem? com
             var table = st.World.Characters;
             if (v == st.Self || !table.Next[v].Alive || table.Cold(v) is not { SlaveState: not 0, Medical: { Dead: false }, Race: not null } c
                     || !c.CarriedBy.IsNone || c.InSomething is not (HeldState.None or HeldState.Imprisoned)
-                || c.Fighter is { IsAnimal: true } || c.Appearance?.Animal is not null) return;
+                || CharacterFacts.Animal(c)) return;
             var id = table.IdOf(v);
             if (st.System.Busy(id) || !st.System.NeedsProcessing(st.Me, c) || !CanRestrainForProcessing(c)) return;
 
@@ -1441,7 +1441,7 @@ public sealed partial class CaptiveSystem(PopulationData data, CombatSystem? com
         var next = table.Next;
         var at = next[slot].Position;
         float range = AggroSystem.RangeOf(cold, AggroSystem.OutdoorSight), best = range * range;
-        bool animal = cold.Fighter is { IsAnimal: true } || cold.Appearance?.Animal is not null;
+        bool animal = CharacterFacts.Animal(cold);
         int found = -1;
         for (int s = 0; s < table.HighWater; s++)
         {

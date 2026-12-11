@@ -850,7 +850,7 @@ public sealed partial class World
     /// </summary>
     Vector3 Lowered(CharacterCold? cold, Vector3 at)
     {
-        if (cold is not { Race: { } race, Medical: not { Incapacitated: true } } || !cold.CarriedBy.IsNone
+        if (cold is not { Race: { } race } || !CharacterFacts.Conscious(cold)
             || at.Y > Data.World.WorldWater.Height + Speed.WaterSlack)
         {
             return at;

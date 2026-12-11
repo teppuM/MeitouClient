@@ -530,7 +530,7 @@ public sealed partial class CombatSystem
         var table = world.Characters;
         var prev = table.Previous;
         if ((uint)slot >= (uint)table.HighWater || !prev[slot].Alive || table.Cold(slot) is not { } c) return 0;
-        if (CharacterFacts.Down(c) || c.Medical is { Dead: true }) return 0;
+        if (CharacterFacts.Down(c)) return 0;
 
         int n = 0, only = -1, generation = prev[slot].Generation;
         foreach (var (_, _, _, a) in _index.AttackersOf(slot))

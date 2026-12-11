@@ -62,7 +62,7 @@ public static class TopSpeedDelay
     /// </summary>
     static void Recompute(CharacterCold cold)
     {
-        if (cold.Medical is { Unconscious: true } or { Dead: true } || cold.TopSpeedNow is not { } now) return;
+        if (cold.Medical is { Incapacitated: true } || cold.TopSpeedNow is not { } now) return;
 
         cold.StatsTopSpeed = now;
     }

@@ -231,7 +231,7 @@ public sealed partial class FixtureRegistry
         int faction = squad?.Faction ?? carrier.Faction;
         if (faction < 0 || owner == faction) return true;
         if (_usableData is not { } data) return false;
-        if (building is { } b && squad?.Ai is { CurrentClass: PackageClass.OccupyTown, Destination.IsNone: false } board && b.Town == board.Destination)
+        if (building is { } b && squad is not null && Bodies.CharacterFacts.OccupiedTown(squad) is { IsNone: false } held && b.Town == held)
             return true;
 
         var relations = data.Relations;

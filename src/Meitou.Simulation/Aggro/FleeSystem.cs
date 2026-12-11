@@ -295,7 +295,7 @@ public sealed class FleeSystem(FactionRelations relations, CombatSystem combat, 
             bool down = c.Medical is { Incapacitated: true };
             if (down || c.Fighter is null) continue;
             _standing.Add(s);
-            if (c.InCombat || table.Next[s].Task == (byte)CharacterTask.Attack) fighting = true;
+            if (Bodies.CharacterFacts.Fighting(table.Next[s], c)) fighting = true;
         }
 
         // The squad-intact test (Ai.SquadIntact, FUN_14079acf0, docs/game/perception.md "Fleeing"): a member caged or carried off by a non-ally keeps

@@ -806,8 +806,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// fight that starts ends the work the same way. Nor is a cage: no production row registers the imprisoned or chained repertoire
     /// (<see cref="TaskStart.Eligible"/>), and a caging ends the task (<see cref="Locks.FixtureRegistry.Imprison"/>).
     /// </summary>
-    static bool Able(CharacterCold cold) =>
-        cold.Medical is not { Incapacitated: true } && cold.CarriedBy.IsNone;
+    static bool Able(CharacterCold cold) => CharacterFacts.Conscious(cold);
 
     /// <summary>
     /// <see cref="Able"/> for a turret: 146 Turret gunner's list B has !47, so a carrier mans none.

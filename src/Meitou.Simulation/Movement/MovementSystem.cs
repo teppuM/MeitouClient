@@ -2849,7 +2849,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
 
         // A carried body is on its carrier's shoulder and a downed or dead one lies out of the flocking list: neither is in anyone's way
         // (docs/game/pathfinding.md "Bodies in the way").
-        if (them is not null && (!them.CarriedBy.IsNone || them.Medical is { Incapacitated: true })) return;
+        if (them is not null && !CharacterFacts.Conscious(them)) return;
 
         NotePushOut(other, them, stepped, reach, ref s);
         if (len >= reach || s.Count >= MaxSeparationContributions) return;

@@ -283,7 +283,7 @@ public sealed partial class CarrySystem(GameConstants constants, BodyOptions opt
     /// a crawler is not down.
     /// </remarks>
     public static bool CanBeLooted(CharacterCold cold) =>
-        cold is { Inventory: not null } && (cold.Medical is { Incapacitated: true } or { PlayingDead: true } || !cold.CarriedBy.IsNone);
+        cold is { Inventory: not null } && CharacterFacts.Down(cold);
 
     /// <summary>
     /// A character whose inventory an <see cref="OpenLootOrder"/> may open: a lootable one, or one of the player's own standing (the original's
@@ -1990,7 +1990,7 @@ public sealed partial class CarrySystem(GameConstants constants, BodyOptions opt
         bool Qualifies(int s) =>
             s != i && table.Next[s].Alive && !taken.Contains(s)
             && table.Cold(s) is { Medical: { Unconscious: true, Dead: false } } other && other.InSomething == Locks.HeldState.None
-            && other.Fighter is not { IsAnimal: true } && other.Appearance?.Animal is null && Rescues(world, cold, other) && CanBeLifted(other);
+            && !CharacterFacts.Animal(other) && Rescues(world, cold, other) && CanBeLifted(other);
         void Consider(int s, Vector2 at)
         {
             float d2 = Vector2.DistanceSquared(here, at);

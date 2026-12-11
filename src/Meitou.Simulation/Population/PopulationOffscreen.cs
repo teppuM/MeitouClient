@@ -218,7 +218,7 @@ public sealed partial class PopulationSystem
         {
             foreach (var m in stored.Members)
             {
-                if (m.Cold.Medical is not { Dead: true } and not { Unconscious: true }) list.Add((m, Of(m.Cold.Stats)));
+                if (m.Cold.Medical is not { Incapacitated: true }) list.Add((m, Of(m.Cold.Stats)));
             }
         }
         else if (p.Saved is { } saved)

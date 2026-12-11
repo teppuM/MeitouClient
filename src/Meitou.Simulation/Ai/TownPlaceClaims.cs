@@ -541,8 +541,7 @@ sealed class TownPlaceClaims(PopulationData data)
     static bool TownGuardOpen(World world, Blackboard board, Squad squad, int slot, CharacterId id, CharacterCold cold, AiMind mind, int hour)
     {
         if (mind.HomeUnreachable) return false;
-        if (!world.Characters.Next[slot].Alive || cold.IsImprisoned || !cold.CarriedBy.IsNone || cold.Medical is { Incapacitated: true })
-            return false;
+        if (!world.Characters.Next[slot].Alive || !Bodies.CharacterFacts.Free(cold)) return false;
 
         if (mind.Goal is { } goal && goal.Task.Type is not (TaskType.StandAtGuardNodeHometownOutside or TaskType.Idle)) return false;
 
@@ -766,8 +765,7 @@ sealed class TownPlaceClaims(PopulationData data)
     {
         var home = board.Home;
         if (home is null || world.Fixtures.IsDestroyed(home) || mind.HomeUnreachable) return null;
-        if (!world.Characters.Next[slot].Alive || cold.IsImprisoned || !cold.CarriedBy.IsNone || cold.Medical is { Incapacitated: true })
-            return null;
+        if (!world.Characters.Next[slot].Alive || !Bodies.CharacterFacts.Free(cold)) return null;
 
         if (mind.Goal is { } goal
             && goal.Task.Type is not (TaskType.StandAtGuardNodeHomebuilding or TaskType.StandAtGuardNodeHomebuildingIndoorsOnly or TaskType.Idle))
@@ -1107,8 +1105,7 @@ sealed class TownPlaceClaims(PopulationData data)
     {
         if (board.Gate is not { Posts.Count: > 0 } gate || !AiSystem.GuardsGatePost(board, TaskType.StandAtGuardNodeHomebuilding)) return null;
         if (world.Fixtures.IsDestroyed(gate.Building) || mind.HomeUnreachable) return null;
-        if (!world.Characters.Next[slot].Alive || cold.IsImprisoned || !cold.CarriedBy.IsNone || cold.Medical is { Incapacitated: true })
-            return null;
+        if (!world.Characters.Next[slot].Alive || !Bodies.CharacterFacts.Free(cold)) return null;
 
         if (mind.Goal is { } goal)
         {

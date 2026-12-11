@@ -32,7 +32,7 @@ internal sealed class PutDownGoals(CarrySystem carry)
         var table = world.Characters;
         if (table.Cold(slot) is not { Carrying.IsNone: false } carrier) return 0;
         if (!table.TryResolveNext(carrier.Carrying, out int b) || table.Cold(b) is not { Medical: { } medical } body) return 0;
-        if (medical.Unconscious || medical.Dead || medical.Crawling) return 0;
+        if (medical.Incapacitated || medical.Crawling) return 0;
 
         return _carry.WakesIntoPutDown(world, slot, carrier, b, body) ? 1 : 0;
     }

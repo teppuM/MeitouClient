@@ -88,13 +88,14 @@ public static class InventoryPause
     public const float AllyReach = AiSystem.Within50Meters;
 
     /// <summary>
-    /// Whether the character in <paramref name="slot"/> is in combat (<see cref="InCombat"/>, or a melee threat on it,
-    /// <see cref="CombatSystem.ImmediateThreat"/>) or an ally of its faction within <see cref="AllyReach"/> is (<see cref="InCombat"/>).
+    /// Whether the character in <paramref name="slot"/> is in combat (<see cref="Bodies.CharacterFacts.Fighting"/>, or a melee threat on it,
+    /// <see cref="CombatSystem.ImmediateThreat"/>) or an ally of its faction within <see cref="AllyReach"/> is
+    /// (<see cref="Bodies.CharacterFacts.Fighting"/>).
     /// </summary>
     static bool Fighting(World world, int slot)
     {
         var table = world.Characters;
-        if (InCombat(table, slot)) return true;
+        if (Bodies.CharacterFacts.Fighting(table.Next[slot], table.Cold(slot)!)) return true;
         if (world.SystemOf<CombatSystem>() is { } combat && combat.ImmediateThreat(world, slot)) return true;
 
         return AllyFighting(world, slot);
@@ -113,17 +114,11 @@ public static class InventoryPause
         {
             if (s == slot || !table.Next[s].Alive || table.Cold(s) is not { } ally || ally.Faction != me.Faction) continue;
             if (Bodies.CharacterFacts.Down(ally) || Vector2.Distance(at, Flat(table.Next[s].Position)) > AllyReach) continue;
-            if (InCombat(table, s)) return true;
+            if (Bodies.CharacterFacts.Fighting(table.Next[s], ally)) return true;
         }
 
         return false;
     }
-
-    /// <summary>
-    /// Whether the character in <paramref name="slot"/> fights: in combat (<see cref="CharacterCold.InCombat"/>) or attacking.
-    /// </summary>
-    static bool InCombat(CharacterTable table, int slot) =>
-        table.Cold(slot)!.InCombat || table.Next[slot].Task == (byte)CharacterTask.Attack;
 
     /// <summary>
     /// A point on the ground plane (X, Z).

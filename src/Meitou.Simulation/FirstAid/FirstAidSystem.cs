@@ -467,7 +467,7 @@ public sealed partial class FirstAidSystem(GameConstants constants, BodyOptions 
     /// </summary>
     float ReachOf(CharacterCold patient, bool stopped)
     {
-        bool down = patient.Medical is { Incapacitated: true } or { PlayingDead: true } || !patient.CarriedBy.IsNone;
+        bool down = CharacterFacts.Down(patient);
         float stride = (down ? ReachStep * 2 : ReachStep * 3) * (stopped ? 2 : 1);
 
         return MathF.Max(Settings.Reach, CombatSteering.Radius(patient) + stride);

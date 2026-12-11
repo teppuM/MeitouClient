@@ -32,7 +32,7 @@ public sealed partial class PopulationSystem
             if (!table.TryResolveNext(id, out int slot) || table.Cold(slot) is not { } cold) continue;
 
             var hot = table.Previous[slot];
-            bool dead = cold.DiedTick >= 0 || cold.Medical is { Dead: true };
+            bool dead = CharacterFacts.HasDied(cold);
 
             // Its carry is let go and the link kept (FUN_1404ff410 writes it, then FUN_1404feed0's destroy unlinks).
             if (hot.Alive) carry?.DropForUnload(world, slot);

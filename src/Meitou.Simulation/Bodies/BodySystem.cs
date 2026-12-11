@@ -670,7 +670,7 @@ public sealed class BodySystem(GameConstants constants, BodyOptions? options = n
     {
         float runValue = Speed.RunValue(race, stats);
         float toughness = XpService.ToughnessFactor(medical);
-        bool rest = ctx.Resting || medical.Unconscious || medical.Dead;
+        bool rest = ctx.Resting || medical.Incapacitated;
         float hunger = NeedRateFilters.Hunger(ctx,
             race.HungerRate * MedicalState.HungerSituationFactor(Constants, rest, ctx.Still, ctx.Idle, encumbrance, ctx.UseHungerRate));
         return new ExtendedStats(XpService.AthleticsRate(encumbrance, speed, runValue), _xp.StrengthCarryRate(encumbrance, carrying), toughness,
@@ -802,7 +802,7 @@ public sealed class BodySystem(GameConstants constants, BodyOptions? options = n
         world.Grid.Query(at.X, at.Z, AggroSystem.OutdoorSight, ref scan, static (int other, ref AboutScan st) =>
         {
             if (st.Found || other == st.Self || !st.Table.Previous[other].Alive || st.Table.Cold(other) is not { IsPlayer: false } c) return;
-            if (c.Faction == st.PlayerFaction || c.Medical is { Incapacitated: true } || !c.CarriedBy.IsNone) return;
+            if (c.Faction == st.PlayerFaction || !CharacterFacts.Conscious(c)) return;
             st.Found = true;
         });
         return scan.Found;
