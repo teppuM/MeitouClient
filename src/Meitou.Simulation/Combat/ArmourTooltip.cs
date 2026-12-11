@@ -12,7 +12,7 @@ namespace Meitou.Simulation.Combat;
 public static class ArmourTooltip
 {
     /// <summary>
-    /// The armour grade names by grade 0 to 5 (the six crafting tiers of <c>CraftBench.ArmourQualities</c>, 5 to 95 per cent).
+    /// The armour grade names by grade 0 to 5 (the six crafting tiers of <c>CraftingData.ArmourQualities</c>, 5 to 95 per cent).
     /// </summary>
     public static readonly string[] GradeNames = ["Prototype", "Shoddy", "Standard", "High", "Specialist", "Masterwork"];
 
