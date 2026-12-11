@@ -128,8 +128,8 @@ public static class RowStates
             StateType.AmImprisoned => cold.InSomething == HeldState.Imprisoned,
             StateType.IsInBed => cold.InSomething == HeldState.Bed,
             StateType.IsFullyRested => FullyRested(world, Character(world, target.Character) ?? cold),
-            // 80 isCarryingArmOK (1405c7930): the left arm works (medical +0x166). 26 IS_CROUCHING_OR_LYING (FUN_140599e90).
-            StateType.IsCarryingArmOk => cold.Medical is not { } carrier || Carrying.CarrySystem.LeftArmUsable(carrier),
+            // 26 IS_CROUCHING_OR_LYING (FUN_140599e90).
+            StateType.IsCarryingArmOk => CarryingArmOk(cold),
             StateType.IsCrouchingOrLying => CharacterFacts.CrouchingOrLying(cold),
             StateType.IsAggressionTowards => Threatened(world, target.Character),
             StateType.IsAggressionTowardsMe => world.SystemOf<CombatSystem>() is { } combat && CharacterFacts.ImmediateThreat(combat, world, slot),
@@ -253,6 +253,21 @@ public static class RowStates
     /// </summary>
     public static bool FullyRested(World world, CharacterCold c) =>
         world.Player.Includes(c) && c is { Medical: { } medical, Race: { } race } && medical.RestedLevel(race) > RestedPast;
+
+    /// <summary>
+    /// 80 isCarryingArmOK (evaluator <c>1405c7930</c>, <b>Verified</b>): the left arm works (the medical byte +0x166,
+    /// <see cref="Carrying.CarrySystem.LeftArmUsable"/>); a character without a medical state passes. Read here and by the planner.
+    /// </summary>
+    internal static bool CarryingArmOk(CharacterCold cold) => cold.Medical is not { } carrier || Carrying.CarrySystem.LeftArmUsable(carrier);
+
+    /// <summary>
+    /// 38 hasOneWorkingArm as the planner's switches and the building rows read it (the AI planner, the door and gate plans, the captive pick,
+    /// <see cref="Construction.ConstructionSystem.HasWorkingArm"/>): a character without a medical state passes, else either arm works
+    /// (<see cref="MedicalState.ArmWorks"/>). The other readings of 38 (first aid, production jobs, self preservation) differ on a missing medical
+    /// state, animals and awake, and stay apart until the original settles them.
+    /// </summary>
+    internal static bool HasOneWorkingArm(CharacterCold cold) =>
+        cold.Medical is not { } arms || arms.ArmWorks(left: true) || arms.ArmWorks(left: false);
 
     /// <summary>
     /// 16 isAggressionTowards (<c>FUN_14059de10</c>, <b>Observed</b>) of a character target: its immediate-threat flag (+0x2b0, a melee attacker within

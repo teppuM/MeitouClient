@@ -840,11 +840,10 @@ public sealed partial class AiSystem
         bool BodyOrTownHolds(StateType state, in PlanTarget target, CharacterCold cold) => state switch
         {
             // 23 (FUN_140598860): the items or the worn backpack hold a first aid kit. 39 (the state-16 evaluator FUN_14059de10 asked of itself,
-            // Observed): the immediate-threat flag (Character +0x2b0). 139 (FUN_140598e90): deep water (water state 3), 0 held in a bed or cage.
-            // 103 (FUN_1409980c0): a leg down that could still be fixed.
+            // Observed): the immediate-threat flag (Character +0x2b0). 103 (FUN_1409980c0): a leg down that could still be fixed.
             StateType.HaveFirstAidKit => FirstAid.FirstAidSystem.HoldsKit(cold, Items.ItemInfo.FirstAidKitFunction),
             StateType.IsAggressionTowardsMe => _system._combat is { } combat && CharacterFacts.ImmediateThreat(combat, _world, _slot),
-            StateType.MeSwim => cold.WaterState == 3 && cold.InSomething == Locks.HeldState.None,
+            StateType.MeSwim => CharacterFacts.Swimming(cold),
             StateType.MyLegsAreMessedUp => cold.Medical is { LegsMessedUp: true },
             // 121 (FUN_14059b7b0): the inventory or worn backpack holds an item stolen for it (goal 184's list A is !121; TownDutySystem acts it
             // out).
@@ -876,10 +875,10 @@ public sealed partial class AiSystem
             // 72 of the character itself (its rows target it or a bed): never for one not of the player's faction, so an NPC's sleep rows
             // (98, 100, 175, 261) are never done.
             StateType.IsFullyRested => RowStates.FullyRested(_world, cold),
-            StateType.HasOneWorkingArm => cold.Medical is not { } arms || arms.ArmWorks(left: true) || arms.ArmWorks(left: false),
-            // 80 (evaluator 1405c7930, Verified): the medical left-arm byte +0x166; the lift rows 213, 240, 225, 246, 68 and 170 need it. States
-            // 7 and 48 of those rows are the engine goals' that plan them (IDutyGoal.State).
-            StateType.IsCarryingArmOk => cold.Medical is not { } carrier || Carrying.CarrySystem.LeftArmUsable(carrier),
+            StateType.HasOneWorkingArm => RowStates.HasOneWorkingArm(cold),
+            // 80: the lift rows 213, 240, 225, 246, 68 and 170 need it. States 7 and 48 of those rows are the engine goals' that plan them
+            // (IDutyGoal.State).
+            StateType.IsCarryingArmOk => RowStates.CarryingArmOk(cold),
             StateType.HasTwoWorkingArm => cold.Medical is not { } arms2 || arms2.BothArmsWork,
             // The turret goals' done test (149, 222, 234: list A "6*"): no enemy sensed, so guards man the turrets only while enemies come
             // (docs/simulation.md "AI", turrets).

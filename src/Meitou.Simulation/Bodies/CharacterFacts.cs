@@ -117,6 +117,19 @@ public static class CharacterFacts
     public static bool Animal(CharacterCold c) => SquadRegistry.IsAnimal(c);
 
     /// <summary>
+    /// In deep water: the water state is <see cref="Speed.DeepWater"/> (<c>FUN_1405c7fd0</c>), wherever the character is held. The one way to read
+    /// it; never write <c>WaterState == 3</c> inline. <see cref="Swimming"/> is state 139, which also needs the character out of a bed or cage.
+    /// </summary>
+    public static bool DeepWater(CharacterCold c) => c.WaterState == Speed.DeepWater;
+
+    /// <summary>
+    /// State 139 <c>me swim</c> (<c>FUN_140598e90</c>, <b>Verified</b>, docs/game/ai-tasks.md "StateType ids"): deep water
+    /// (<see cref="DeepWater"/>), and false while held in a bed or cage. The one way to read it; never write
+    /// <c>WaterState == 3 &amp;&amp; InSomething == None</c> inline.
+    /// </summary>
+    public static bool Swimming(CharacterCold c) => DeepWater(c) && c.InSomething == Locks.HeldState.None;
+
+    /// <summary>
     /// The faction is hostile to the player's (<c>Relations.IsHostile</c>; another faction counts as hostile when the world has no relation table or
     /// the faction is unknown), or the character <paramref name="fightsPlayer"/>: a neutral squad robbing the player's characters is an enemy. Engine
     /// reading of the original's enemy test (docs/game/ui-input.md "Context menu verbs").

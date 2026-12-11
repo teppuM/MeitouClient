@@ -608,7 +608,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     OrderCheck IOrderOwner.CanRun(World world, int slot, OrderEntry order)
     {
         var cold = world.Characters.Cold(slot)!;
-        if (order.Row == TaskType.Prospecting) return Able(cold) && cold.WaterState != 3 ? OrderCheck.Run : OrderCheck.Blocked();
+        if (order.Row == TaskType.Prospecting) return Able(cold) && !CharacterFacts.DeepWater(cold) ? OrderCheck.Run : OrderCheck.Blocked();
         if (order.Site is not { } id || Site(world, id) is not { Complete: true } site || world.Machines.Find(id) is not { } m
             || order.Row == TaskType.UseTurret && TurretPostOf(site) is null) return OrderCheck.Gone;
         if (order.Row == TaskType.OperateStorage)

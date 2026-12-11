@@ -133,7 +133,7 @@ public static class SelfPreservation
     {
         if (!CanRunAt(cold, run)) return false;
 
-        bool swimming = cold is { WaterState: 3, InSomething: Locks.HeldState.None } && cold.Fighter?.IsAnimal != true;
+        bool swimming = Bodies.CharacterFacts.Swimming(cold) && cold.Fighter?.IsAnimal != true;
         float fight = swimming ? 0 : AttackDesire(cold, level >= 1);
         return fight <= 0 || Value(level, run) > Value(level, fight);
     }

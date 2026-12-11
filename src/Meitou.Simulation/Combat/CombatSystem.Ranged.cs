@@ -538,7 +538,7 @@ public sealed partial class CombatSystem : IProjectileSource
     {
         bool hasAmmo = x.InfiniteAmmo || Ammunition.FirstCarried(cold.Inventory, x.Data) >= 0;
         return (s.Loaded > 0 || hasAmmo) && cold.Medical is not { BothArmsWork: false }
-            && cold.Medical is not { Prone: true } && cold.WaterState != 3;
+            && cold.Medical is not { Prone: true } && !CharacterFacts.DeepWater(cold);
     }
 
     /// <summary>

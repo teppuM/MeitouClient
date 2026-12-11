@@ -740,7 +740,7 @@ public sealed partial class CaptiveSystem(PopulationData data, CombatSystem? com
     static bool DrawFists(CharacterCold cold)
     {
         if (cold.Fighter is { IsAnimal: true }) return false;
-        if (DoorPlan.BasherHolds(StateType.MeSwim, cold) || !DoorPlan.BasherHolds(StateType.HasOneWorkingArm, cold)) return false;
+        if (CharacterFacts.Swimming(cold) || !RowStates.HasOneWorkingArm(cold)) return false;
 
         cold.DrawnWeapon = WeaponKinds.None;
         cold.FistsDrawn = true;

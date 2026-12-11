@@ -236,8 +236,8 @@ sealed class DoorPlan : IPlanWorld
     internal static bool BasherHolds(StateType state, CharacterCold cold) => state switch
     {
         StateType.HasWeaponEquipped => cold.Fighter is { } f && (f.IsAnimal || !f.Unarmed),
-        StateType.HasOneWorkingArm => cold.Medical is not { } arms || arms.ArmWorks(left: true) || arms.ArmWorks(left: false),
-        StateType.MeSwim => cold.WaterState == 3 && cold.InSomething == HeldState.None,
+        StateType.HasOneWorkingArm => RowStates.HasOneWorkingArm(cold),
+        StateType.MeSwim => Bodies.CharacterFacts.Swimming(cold),
         _ => false,
     };
 

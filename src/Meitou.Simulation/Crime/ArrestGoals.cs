@@ -588,7 +588,7 @@ internal sealed class ArrestGoals(ArrestSystem arrests)
             StateType.IsCarryingTarget => table.Cold(ask.Slot)?.Carrying == who,
             StateType.TargetIsUnarmed => c is not null && CharacterFacts.TargetUnarmed(c),
             StateType.TargetIsArrested => c is not null && Arrested(world, c),
-            StateType.TargetSwimming => c is { WaterState: 3 },
+            StateType.TargetSwimming => c is not null && CharacterFacts.DeepWater(c),
             _ => null,
         };
     }

@@ -1239,7 +1239,7 @@ public sealed partial class World
         int mode)
     {
         float encumbrance = cold.Fighter?.EncumbranceFactor ?? 1;
-        if (cold.WaterState == 3)
+        if (CharacterFacts.DeepWater(cold))
             return new(StatsEnumerated.Swimming, "Swimming", cold.SwimSpeed, Speed: true) { Swim = SwimTermsOf(cold, med, race, stats, encumbrance) };
 
         var stat = cold.SkillInUseTick >= Tick - 1

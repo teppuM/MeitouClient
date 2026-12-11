@@ -154,7 +154,7 @@ public sealed class WeatherSystem(GameConstants constants) : ITickSystem
         int water = cold.InSomething != Locks.HeldState.None ? 0
             : table.IsAlive(carrier) && table.Cold(carrier.Slot) is { } c ? c.WaterState : cold.WaterState;
 
-        if (water == 3)
+        if (water == Speed.DeepWater)
         {
             if (medical.AcidWater(dt * here.AcidicWater, Constants))
                 Hurt(world, i, cold, WeatherNotice.AcidWater, 0, AcidWaterEvent);

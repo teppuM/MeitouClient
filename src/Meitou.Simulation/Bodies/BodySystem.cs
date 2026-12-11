@@ -522,7 +522,7 @@ public sealed class BodySystem(GameConstants constants, BodyOptions? options = n
         bool player = world.Player.Includes(cold);
         bool moves = !Ragdolls.RagdollSystem.IsRagdoll(cold) && cold.InSomething == Locks.HeldState.None;
         if (player && moves && n.Task != (byte)CharacterTask.Attack)
-            TrainOnTheMove(stats, race, medical, in n, cold.WaterState == 3, carrying, encumbrance, since);
+            TrainOnTheMove(stats, race, medical, in n, CharacterFacts.DeepWater(cold), carrying, encumbrance, since);
     }
 
     /// <summary>

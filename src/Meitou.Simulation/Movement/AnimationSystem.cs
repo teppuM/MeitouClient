@@ -1286,7 +1286,7 @@ public sealed class AnimationSystem(
 
         // In deep water a race that swims plays its swimming clips (category 4), the ordinary ones where none fits. One with a leg down swims
         // too: the category decides before the crawl, and the movement filter reads no posture (FUN_140520500, FUN_14051d660).
-        else if (!pose.FullTechnique && technique < 0 && !pose.Carried && cold is { WaterState: 3, Race.Swims: true }
+        else if (!pose.FullTechnique && technique < 0 && !pose.Carried && cold is { WaterState: Speed.DeepWater, Race.Swims: true }
             && Swim(a, stance with { Prone = false }, speed, lower))
         {
         }
@@ -1442,7 +1442,7 @@ public sealed class AnimationSystem(
     void AddArmOverlay(CharacterAnimation a, CharacterCold cold, in AnimationStance stance, bool crawling, bool inCage, float speed,
         List<(int Index, float Weight)> wanted)
     {
-        bool swims = cold is { WaterState: 3, Race.Swims: true };
+        bool swims = cold is { WaterState: Speed.DeepWater, Race.Swims: true };
         bool armsFree = !stance.CarryingLeft && !stance.CarryingRight;
         bool category0 = stance.Combat || !crawling && !swims;
         bool holds = armsFree && category0 && speed <= PainHoldMaxSpeed && !(inCage && _prisonPoseFix);
@@ -2272,7 +2272,7 @@ public sealed class AnimationSystem(
     /// else 0.
     /// </summary>
     static int CategoryOf(CharacterCold cold) =>
-        cold is { WaterState: 3, Race.Swims: true } ? AnimationLibrary.SwimmingCategory
+        cold is { WaterState: Speed.DeepWater, Race.Swims: true } ? AnimationLibrary.SwimmingCategory
         : cold.CarriedBy.IsNone && cold.Medical is { Prone: true } ? AnimationLibrary.GroundedCategory : 0;
 
     /// <summary>

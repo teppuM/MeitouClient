@@ -1340,7 +1340,7 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     /// State 38 <c>hasOneWorkingArm</c>, which the Building (2) and Repairing (95) rows need and no row provides (<b>Observed</b>,
     /// docs/game/ai-tasks.md "Planner"): an order or the engineer job (125) cannot start without it.
     /// </summary>
-    public static bool HasWorkingArm(CharacterCold cold) => cold.Medical is not { } arms || arms.ArmWorks(left: true) || arms.ArmWorks(left: false);
+    public static bool HasWorkingArm(CharacterCold cold) => RowStates.HasOneWorkingArm(cold);
 
     /// <summary>
     /// A builder's reach of a site (<see cref="SiteReach.Building"/>, a wall's <see cref="SiteReach.Wall"/>).

@@ -88,6 +88,12 @@ public static class Speed
     public const float Crippled = 5, VoluntaryCrawl = 7;
 
     /// <summary>
+    /// The deep water state 3 of <see cref="WaterState"/>: the one name for it; never compare a water state with <c>3</c> inline
+    /// (<see cref="CharacterFacts.DeepWater"/>, <see cref="CharacterFacts.Swimming"/>).
+    /// </summary>
+    public const int DeepWater = 3;
+
+    /// <summary>
     /// The water state 0..3 of a character standing (swimming at the surface counts as standing on the seabed below) at height
     /// <paramref name="standY"/> (<b>Verified</b>, <c>FUN_1405c7fd0</c>, docs/game/pathfinding.md "Water states"): 0 dry (also when standY +
     /// <see cref="WaterSlack"/> is above the water level), 3 deep (size x 15 + standY at or under the water level), 2 waist-deep (size x 6), else 1
@@ -96,7 +102,7 @@ public static class Speed
     public static int WaterState(float standY, float size, bool swims)
     {
         if (standY + WaterSlack > WorldWater.Height) return 0;
-        if (size * DeepWaterDepth + standY <= WorldWater.Height) return 3;
+        if (size * DeepWaterDepth + standY <= WorldWater.Height) return DeepWater;
         if (size * WaistWaterDepth + standY <= WorldWater.Height) return 2;
         return swims ? 1 : 0;
     }
@@ -105,7 +111,7 @@ public static class Speed
     /// The wet water state 1..3 of a swimmer of size 1 over ground <paramref name="depth"/> under the water level: what the navmesh's water areas
     /// stand for (docs/game/pathfinding.md "Water costs").
     /// </summary>
-    public static int WetStateOfDepth(float depth) => depth >= DeepWaterDepth ? 3 : depth >= WaistWaterDepth ? 2 : 1;
+    public static int WetStateOfDepth(float depth) => depth >= DeepWaterDepth ? DeepWater : depth >= WaistWaterDepth ? 2 : 1;
 
     /// <summary>
     /// The water level's margin over a character's height, and the depths (times its size) that make the water waist-deep and deep (<b>Verified</b>,

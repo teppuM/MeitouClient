@@ -221,7 +221,7 @@ public sealed partial class CombatSystem
         float dex = Eff(cold, StatsEnumerated.Dexterity);
         float skill = attack ? AttackRating(world, slot, cold, fighter) : DefenceRating(world, slot, cold, fighter);
         float t = 0.01f * (0.6f * dex + 0.4f * skill);
-        float swim = cold.WaterState == 3 ? 0.8f : 1;
+        float swim = CharacterFacts.DeepWater(cold) ? 0.8f : 1;
         float capped = attack
             ? MathF.Min(1.2f, WeaponStats.Lerp(t, 0.8f, 1.2f) * g)
             : MathF.Min(4f, WeaponStats.Lerp(t, 0.6f, 4f) * g);
@@ -542,9 +542,9 @@ public sealed partial class CombatSystem
     internal static bool SwimBarred(CharacterCold me, CharacterCold? target, bool focused)
     {
         if (me.Fighter?.IsAnimal == true) return false;
-        if (target is { WaterState: 3 }) return true;
+        if (target is not null && CharacterFacts.DeepWater(target)) return true;
 
-        return !focused && me is { WaterState: 3, InSomething: Simulation.Locks.HeldState.None };
+        return !focused && CharacterFacts.Swimming(me);
     }
 
     /// <summary>

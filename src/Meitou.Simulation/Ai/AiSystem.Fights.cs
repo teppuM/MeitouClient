@@ -291,7 +291,7 @@ public sealed partial class AiSystem
     SelfNodes FightNodes(World world, int slot, AiMind mind, CharacterCold me, Bodies.MedicalState medical, float desire)
     {
         float run = mind.PlayerSide ? PlayerSideRowRunDesire(world, slot, me, medical) : SelfPreservation.RunDesire(me, SelfPreservation.Walled(world, slot));
-        bool swimming = me is { WaterState: 3, InSomething: Locks.HeldState.None } && me.Fighter?.IsAnimal != true;
+        bool swimming = CharacterFacts.Swimming(me) && me.Fighter?.IsAnimal != true;
         bool immediate = desire >= 1, intact = mind.Squad.Ai is not { Intact: false };
         var pick = SelfDefencePick(world, slot, null, out bool noneFound);
 

@@ -1295,7 +1295,7 @@ public sealed partial class FirstAidSystem(GameConstants constants, BodyOptions 
     {
         if (t != i || cold.Running is not { Task: CharacterTask.Treat, Row: TaskType.HealMyLegs }) return false;
         if (!HoldsKit(cold, ItemInfo.FirstAidKitFunction)) return true;
-        if (cold is { WaterState: 3, InSomething: HeldState.None } || cold.DrawnWeapon != WeaponKinds.None) return true;
+        if (CharacterFacts.Swimming(cold) || cold.DrawnWeapon != WeaponKinds.None) return true;
 
         return RowStates.Holds(world, i, StateType.IsAggressionTowardsMe, default) == true;
     }
