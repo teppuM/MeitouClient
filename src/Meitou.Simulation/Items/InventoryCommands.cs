@@ -578,8 +578,8 @@ public static class InventoryCommands
     /// equal, <b>Verified</b> with the Kenshi harness), of a type that stacks; Meitou also keeps death and differently mod-tagged items apart, as
     /// <see cref="Inventory.Add"/> does. Unique items join ordinary ones, as in the original (<see cref="Inventory.SameStack"/>).
     /// </summary>
-    public static bool Stackable(ItemInstance a, ItemInstance b) => !NeverStacks(a.Type) && Inventory.SameStack(a, b) && a.Contents is null
-        && b.Contents is null;
+    public static bool Stackable(ItemInstance a, ItemInstance b) => !NeverStacks(a.Type) && Inventory.SameStack(a, b)
+        && a.Contents is null && b.Contents is null;
 
     /// <summary>
     /// The original's stack join (<c>FUN_14075e220</c>, <b>Verified</b> by decompile): <paramref name="from"/>'s units and charges go into
