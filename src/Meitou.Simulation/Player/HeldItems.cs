@@ -658,7 +658,7 @@ sealed class HeldItems(PopulationData? data)
     /// </summary>
     void Merge(in Placing p, ItemInstance other)
     {
-        var (world, held, target) = (p.World, p.Held, p.Target);
+        var (world, held) = (p.World, p.Held);
         var item = held.Item;
         bool buy = p.Buy, sell = p.Sell;
         int room = Math.Min(p.Limit - other.Quantity, item.Quantity);
@@ -681,10 +681,7 @@ sealed class HeldItems(PopulationData? data)
         if (item.Quantity <= 0) world.Player.Held = null;
         else
             Undo(in p, item);
-        if (buy || sell) p.Trade!.ReportHeld(world);
-        if (p.Changes) HeldItemTheft.LeftLoot(world, held, p.Death);
-        if (p.Changes) HeldItemTheft.ReportTake(world, held, n, caught: false);
-        Touched(world, held, target);
+        PlacedInTrade(in p, n);
     }
 
     /// <summary>
@@ -741,9 +738,7 @@ sealed class HeldItems(PopulationData? data)
         }
         else if (!rest) world.Player.Held = null;
 
-        if (p.Changes) HeldItemTheft.LeftLoot(world, held, p.Death);
-        if (p.Changes) HeldItemTheft.ReportTake(world, held, placed, caught: false);
-        Touched(world, held, target);
+        Placed(in p, placed);
     }
 
     /// <summary>
@@ -782,10 +777,7 @@ sealed class HeldItems(PopulationData? data)
         if (ReferenceEquals(unit, item)) world.Player.Held = null;
         else
             Undo(in p, item);
-        if (buy || sell) p.Trade!.ReportHeld(world);
-        if (p.Changes) HeldItemTheft.LeftLoot(world, held, p.Death);
-        if (p.Changes) HeldItemTheft.ReportTake(world, held, n, caught: false);
-        Touched(world, held, target);
+        PlacedInTrade(in p, n);
     }
 
     /// <summary>
@@ -811,6 +803,28 @@ sealed class HeldItems(PopulationData? data)
             _assembly?.RefreshEquipment(owner);
         if (target.Container is not null || target.Machine is not null || held.From.Holder == ItemHolder.Site)
             world.Machines.Touch();
+    }
+
+    /// <summary>
+    /// The end of a placement of <paramref name="units"/> held units: when the item leaves its window (<see cref="Placing.Changes"/>), a looted
+    /// body learns of the take (<see cref="HeldItemTheft.LeftLoot"/>) and the take is reported; then <see cref="Touched"/>. The one finish step of
+    /// a placement into a grid; never write it inline.
+    /// </summary>
+    void Placed(in Placing p, int units)
+    {
+        if (p.Changes) HeldItemTheft.LeftLoot(p.World, p.Held, p.Death);
+        if (p.Changes) HeldItemTheft.ReportTake(p.World, p.Held, units, caught: false);
+        Touched(p.World, p.Held, p.Target);
+    }
+
+    /// <summary>
+    /// <see cref="Placed"/> for a placement that may be a deal: a buy or sell first reports its held deal
+    /// (<see cref="Trading.TradeSystem.ReportHeld"/>). <see cref="Combine"/> places outside a trade and calls <see cref="Placed"/> alone.
+    /// </summary>
+    void PlacedInTrade(in Placing p, int units)
+    {
+        if (p.Buy || p.Sell) p.Trade!.ReportHeld(p.World);
+        Placed(in p, units);
     }
 
     /// <summary>
