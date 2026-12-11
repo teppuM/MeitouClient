@@ -747,7 +747,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         mind.Behaviour = behaviour;
         mind.Version = board.Version;
         if (AsksRun(mind, behaviour))
-            mind.FleeRequest = behaviour == AiBehaviour.SelfPreserve ? FleeAsk.Threat : FleeAsk.Enemies;
+            mind.FleeRequest = FleeAskOf(behaviour);
         else if (taken && world.Characters.Cold(slot) is { } cold && OwnsFight(cold, mind))
             FightOver(world, slot, mind, goal);
     }
@@ -2383,6 +2383,12 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         behaviour == AiBehaviour.Flee || behaviour == AiBehaviour.SelfPreserve && mind.Step == TaskType.RunAway;
 
     /// <summary>
+    /// The flight a run asks of the <see cref="FleeSystem"/>: Self preservation's from its threats, a goal 35's from the enemies it senses. The one
+    /// way to turn a behaviour into a <see cref="FleeAsk"/>; never write the choice inline.
+    /// </summary>
+    static FleeAsk FleeAskOf(AiBehaviour behaviour) => behaviour == AiBehaviour.SelfPreserve ? FleeAsk.Threat : FleeAsk.Enemies;
+
+    /// <summary>
     /// A player-faction character's goal over a task that is not the AI's, an NPC's over its job's (<see cref="PlayerSideHold.OwnsTask"/>; the
     /// think's own-slot starts end no handler, <see cref="TaskStart.StartOwn"/>): a fight (<see cref="AskFightOverTask"/>) or a run is asked of the serial
     /// steps, whose start replaces the task as any start does; any other goal (Self preservation's turret among them) has the serial step end the
@@ -2394,7 +2400,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         else if (behaviour == AiBehaviour.Fight || behaviour == AiBehaviour.SelfPreserve && mind.Step != TaskType.RunAway)
             AskFightOverTask(world, slot, mind, type, targeting);
         else if (behaviour is AiBehaviour.SelfPreserve or AiBehaviour.Flee)
-            mind.FleeRequest = behaviour == AiBehaviour.SelfPreserve ? FleeAsk.Threat : FleeAsk.Enemies;
+            mind.FleeRequest = FleeAskOf(behaviour);
         else LeaveTask(mind);
     }
 
@@ -2839,7 +2845,7 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
                 // safe. Stand from an old walk if not fleeing yet, so a cancelled flee request never leaves GoTo with Holds false.
                 if (!table.Cold(slot)!.Fleeing && table.Next[slot].Task == (byte)CharacterTask.GoTo)
                     Become(world, slot, CharacterTask.Idle);
-                mind.FleeRequest = behaviour == AiBehaviour.SelfPreserve ? FleeAsk.Threat : FleeAsk.Enemies;
+                mind.FleeRequest = FleeAskOf(behaviour);
                 break;
             case AiBehaviour.Travel:
                 ActTravel(world, slot, mind, board, type);
