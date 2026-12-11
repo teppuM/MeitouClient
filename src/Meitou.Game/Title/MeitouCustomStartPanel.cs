@@ -24,11 +24,6 @@ internal sealed class MeitouCustomStartPanel
     static readonly int[] CashSteps = [0, 100, 250, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000, 100000];
 
     /// <summary>
-    /// The squad cap when no population is loaded (CONSTANTS <c>max squad size</c> of the base game).
-    /// </summary>
-    const int FallbackMaxSquadSize = 20;
-
-    /// <summary>
     /// The lists the slots pick from.
     /// </summary>
     readonly CustomStartChoices _choices = new();
@@ -84,9 +79,11 @@ internal sealed class MeitouCustomStartPanel
     };
 
     /// <summary>
-    /// The squad cap of the loaded game (<see cref="Simulation.Bodies.BodyFactory.MaxSquadSize"/>).
+    /// The squad cap of the loaded game (<see cref="Simulation.Bodies.BodyFactory.MaxSquadSize"/>); with no population loaded, the base game's
+    /// CONSTANTS <c>max squad size</c> (<see cref="Host.UserConfig.DefaultMaxSquadSize"/>).
     /// </summary>
-    static int MaxCharacters(PlayerInterface player) => player.PopulationOf?.Invoke()?.Bodies.MaxSquadSize ?? FallbackMaxSquadSize;
+    static int MaxCharacters(PlayerInterface player) =>
+        player.PopulationOf?.Invoke()?.Bodies.MaxSquadSize ?? Host.UserConfig.DefaultMaxSquadSize;
 
     #endregion
 

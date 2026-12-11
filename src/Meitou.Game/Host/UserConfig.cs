@@ -1349,6 +1349,34 @@ sealed class UserConfig
         camera.ShiftPanFactor = ShiftPanBoost ? ShiftPanMultiplier : 1;
     }
 
+    /// <summary>
+    /// The one config → body options mapping: writes the Gameplay page's <paramref name="dismemberment"/> and every config-backed body option into
+    /// <paramref name="options"/> and returns it. Never set these options from the config inline.
+    /// </summary>
+    internal Simulation.Bodies.BodyOptions ApplyBodyOptions(Simulation.Bodies.BodyOptions options, Simulation.Bodies.Dismemberment dismemberment)
+    {
+        options.Dismemberment = dismemberment;
+        options.Decapitation = Decapitation;
+        options.AdvancedRagdolls = AdvancedRagdolls;
+        ApplyModdableBodyOptions(options);
+
+        return options;
+    }
+
+    /// <summary>
+    /// The body options a mod's settings can change (taken in by <c>BuiltInMods.Adopt</c>): the XP rates and the squad limits, written into
+    /// <paramref name="options"/>. Part of <see cref="ApplyBodyOptions"/>.
+    /// </summary>
+    internal void ApplyModdableBodyOptions(Simulation.Bodies.BodyOptions options)
+    {
+        options.SquadXp = SquadXp;
+        options.SquadSkillXp = SkillXp.Rates(SquadSkillXp);
+        options.OthersXp = OthersXp;
+        options.MaxFactionSize = MaxFactionSize;
+        options.MaxSquadSize = MaxSquadSize;
+        options.MaxSquads = MaxSquads;
+    }
+
     #endregion
 
     #region File

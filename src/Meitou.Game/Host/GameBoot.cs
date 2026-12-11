@@ -266,18 +266,7 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
         {
             Levels = levels,
             Layouts = host.Scene.Objects?.Layouts,
-            Bodies = BodyOptions.Default with
-            {
-                Dismemberment = host.Saves.Gameplay.Dismemberment,
-                Decapitation = host.Config.Decapitation,
-                AdvancedRagdolls = host.Config.AdvancedRagdolls,
-                SquadXp = host.Config.SquadXp,
-                SquadSkillXp = SkillXp.Rates(host.Config.SquadSkillXp),
-                OthersXp = host.Config.OthersXp,
-                MaxFactionSize = host.Config.MaxFactionSize,
-                MaxSquadSize = host.Config.MaxSquadSize,
-                MaxSquads = host.Config.MaxSquads,
-            },
+            Bodies = host.Config.ApplyBodyOptions(BodyOptions.Default, host.Saves.Gameplay.Dismemberment),
             ZoneReady = ready => host.NavStreamer.NoteZoneReady(ready.Zone),
         };
 

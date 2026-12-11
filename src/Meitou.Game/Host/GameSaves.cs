@@ -1032,15 +1032,7 @@ sealed class GameSaves(GameHost host)
     internal void ApplyGameplay()
     {
         var gameplay = Gameplay;
-        if (host.PopData is { } data)
-        {
-            (data.BodyOptions.Dismemberment, data.BodyOptions.Decapitation, data.BodyOptions.AdvancedRagdolls) =
-                (gameplay.Dismemberment, host.Config.Decapitation, host.Config.AdvancedRagdolls);
-            (data.BodyOptions.SquadXp, data.BodyOptions.OthersXp) = (host.Config.SquadXp, host.Config.OthersXp);
-            data.BodyOptions.SquadSkillXp = SkillXp.Rates(host.Config.SquadSkillXp);
-            (data.BodyOptions.MaxFactionSize, data.BodyOptions.MaxSquadSize, data.BodyOptions.MaxSquads) =
-                (host.Config.MaxFactionSize, host.Config.MaxSquadSize, host.Config.MaxSquads);
-        }
+        if (host.PopData is { } data) host.Config.ApplyBodyOptions(data.BodyOptions, gameplay.Dismemberment);
 
         foreach (var population in host.Session.World.Systems.OfType<PopulationSystem>())
         {
