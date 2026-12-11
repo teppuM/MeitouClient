@@ -183,7 +183,7 @@ internal static class ShopSave
 
         if (text == "[]") return;
 
-        shop.Stock = new Inventory(shop.ViewSize.Columns, OldStockRows) { StackBonusMult = Shop.StockStackMult };
+        shop.Stock = Shop.NewGrid(shop.ViewSize.Columns, OldStockRows);
         ContainerSave.Read(text, shop.Stock, data.Items, data.FactionIndex);
         shop.View.Adopt();
     }

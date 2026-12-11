@@ -36,7 +36,7 @@ sealed class ShopView
     public void Build(World world, Shop shop, IReadOnlyList<StockBox> boxes)
     {
         var (columns, rows) = shop.ViewSize;
-        shop.Window = new Inventory(columns, rows) { StackBonusMult = Shop.StockStackMult };
+        shop.Window = Shop.NewGrid(columns, rows);
 
         foreach (var box in boxes)
         {
@@ -98,7 +98,7 @@ sealed class ShopView
     public void Drop(Shop shop)
     {
         var (columns, rows) = shop.ViewSize;
-        shop.Window = new Inventory(columns, rows) { StackBonusMult = Shop.StockStackMult };
+        shop.Window = Shop.NewGrid(columns, rows);
         _mirrored = [];
         Live = false;
         Pending = false;

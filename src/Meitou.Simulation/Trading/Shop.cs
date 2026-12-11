@@ -32,11 +32,11 @@ public sealed class Shop
     /// The stock: a squad shop's own goods, a building shop's trader window (<see cref="ShopView"/>); cells hold <see cref="StockStackMult"/> x each
     /// item's <c>stackable</c>. The trader window grows on demand as items are added to it.
     /// </summary>
-    public Inventory Stock { get; internal set; } = new(Width, Height) { StackBonusMult = StockStackMult };
+    public Inventory Stock { get; internal set; } = NewGrid(Width, Height);
     /// <summary>
     /// A squad shop's trader window (<see cref="Window"/>).
     /// </summary>
-    Inventory _window = new(Width, Height) { StackBonusMult = StockStackMult };
+    Inventory _window = NewGrid(Width, Height);
     /// <summary>
     /// The grid the trade window shows and trades on: a copy of the goods (<see cref="ShopView"/>), so their money items and the cells those take
     /// are not in it; a building shop's is its <see cref="Stock"/>, a squad shop's a grid of its own.
@@ -90,6 +90,12 @@ public sealed class Shop
     internal ShopView View { get; } = new();
 
     /// <summary>
+    /// A shop grid of <paramref name="columns"/> x <paramref name="rows"/> cells with the stock's stack bonus (<see cref="StockStackMult"/>): the one
+    /// way to make a shop's stock or trader window; never write <c>new Inventory(columns, rows) { StackBonusMult = StockStackMult }</c> inline.
+    /// </summary>
+    internal static Inventory NewGrid(int columns, int rows) => new(columns, rows) { StackBonusMult = StockStackMult };
+
+    /// <summary>
     /// A building shop of <paramref name="building"/> (the shop wrapper <c>FUN_140953850</c>, <b>Observed</b>): null when the building has no stock
     /// container. Its trader window is one grid as wide as the widest container (at least 18) and ceil(cells / width) high for the containers' cells
     /// together (18 x 18 without cells); <see cref="ShopView"/> fills it with copies of what they hold.
@@ -109,7 +115,7 @@ public sealed class Shop
             Building = building.Key,
             Containers = [.. boxes.Select(f => f.Id)],
             ViewSize = (columns, rows),
-            Stock = new Inventory(columns, rows) { StackBonusMult = StockStackMult },
+            Stock = NewGrid(columns, rows),
         };
     }
 
