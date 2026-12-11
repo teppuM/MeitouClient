@@ -749,7 +749,7 @@ public sealed partial class PopulationSystem
             float grace = TownBound(world, p) ? _settings.TownUnloadGraceSeconds
                 : p.Pinned ? OutOfZoneSeconds
                 : _settings.RoamUnloadGraceSeconds;
-            p.UnloadAtTick = world.Tick + (long)Math.Ceiling(grace / world.TickSeconds);
+            p.UnloadAtTick = world.Tick + world.TicksCeil(grace);
         }
 
         else if (world.Tick >= p.UnloadAtTick && !StaysActive(world, p, squad))

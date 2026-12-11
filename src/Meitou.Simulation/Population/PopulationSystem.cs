@@ -645,7 +645,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         if (move) _loadCentre = WorldLayout.ZoneOf(camera.X, camera.Z);
         CameraLoading |= move;
         long now = world.Tick;
-        long until = now + (long)Math.Ceiling(ZoneActivation.LoadedLingerSeconds * LingerSpeed(world) / world.TickSeconds);
+        long until = now + world.TicksCeil(ZoneActivation.LoadedLingerSeconds * LingerSpeed(world));
         var centre = _loadCentre!.Value;
         for (int x = centre.X - 1; x <= centre.X + 1; x++)
         {
@@ -653,7 +653,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
                 Ask(new ZoneCoordinate(x, y), until);
         }
 
-        long boxUntil = now + (long)Math.Ceiling(ZoneActivation.BoxLingerSeconds * LingerSpeed(world) / world.TickSeconds);
+        long boxUntil = now + world.TicksCeil(ZoneActivation.BoxLingerSeconds * LingerSpeed(world));
         int ring = _settings.FastZoneHopping ? 1 : 0;
         _boxZones.Clear();
         foreach (var p in _players) ZoneActivation.AddZonesAround(p, ring, _boxZones);
@@ -774,8 +774,8 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
 
         if (_players.Count == 0 && _focus is null) return;
         PublishZones(world, _focus ?? _players[0]);
-        long grace = (long)Math.Ceiling(_settings.UnloadGraceSeconds / world.TickSeconds);
-        long townGrace = (long)Math.Ceiling(_settings.TownUnloadGraceSeconds / world.TickSeconds);
+        long grace = world.TicksCeil(_settings.UnloadGraceSeconds);
+        long townGrace = world.TicksCeil(_settings.TownUnloadGraceSeconds);
         foreach (var site in _data.Sites)
         {
             var state = _states[site.Index];

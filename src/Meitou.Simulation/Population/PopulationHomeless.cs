@@ -181,7 +181,7 @@ public sealed partial class PopulationSystem
         }
 
         if (!_outsideSince.TryGetValue(id, out long since)) _outsideSince[id] = since = world.Tick;
-        if (world.Tick - since < (long)Math.Ceiling(_settings.RoamUnloadGraceSeconds / world.TickSeconds)) return false;
+        if (world.Tick - since < world.TicksCeil(_settings.RoamUnloadGraceSeconds)) return false;
         var p = world.Characters.Previous[slot].Position;
         var at = new Vector2(p.X, p.Z);
         foreach (var player in PlayerSpots(world))
