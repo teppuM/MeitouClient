@@ -21,7 +21,7 @@ public static class HeatHaze
     /// <summary>
     /// Game hours per real second at game speed 1 (SkyX's time multiplier 0.0091666…; docs/game/game-loop.md).
     /// </summary>
-    public const double HoursPerSecond = 11.0 / 1200.0;
+    public const double HoursPerSecond = GameTime.HoursPerSecond;
 
     /// <summary>
     /// The value <c>heatHaze</c> moves towards: the weather's <c>heat haze</c> field × its strength s × saturate(6 · sunY).

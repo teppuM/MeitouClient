@@ -1,3 +1,4 @@
+using Meitou.Data;
 using Meitou.Data.Gameplay;
 using Meitou.Simulation.Player;
 
@@ -109,7 +110,7 @@ sealed class BountyBook
     public static IReadOnlyList<BountyLine> Lines(CharacterCold c, long tick, float tickSeconds, int local = -1)
     {
         if (c.Bounties is not { Count: > 0 } ledger) return [];
-        double hoursPerTick = tickSeconds * 11.0 / 1200.0;
+        double hoursPerTick = GameTime.HoursIn(tickSeconds);
         var lines = new List<BountyLine>(ledger.Count);
         foreach (var e in ledger.Entries)
         {

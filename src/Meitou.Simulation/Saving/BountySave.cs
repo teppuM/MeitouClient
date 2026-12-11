@@ -1,3 +1,4 @@
+using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Simulation.Crime;
@@ -29,7 +30,7 @@ public static class BountySave
     {
         if (state is null) return null;
 
-        double hoursPerTick = tickSeconds * 11.0 / 1200.0;
+        double hoursPerTick = GameTime.HoursIn(tickSeconds);
         double now = HoursOf(clock);
         BountyLedger? ledger = null;
         for (int k = 0; state.Strings.TryGetValue($"bountyfac{k}", out var factionId); k++)
@@ -62,7 +63,7 @@ public static class BountySave
 
         if (ledger is null) return;
 
-        double hoursPerTick = tickSeconds * 11.0 / 1200.0;
+        double hoursPerTick = GameTime.HoursIn(tickSeconds);
         double now = HoursOf(clock);
         int n = 0;
         foreach (var e in ledger.Entries)

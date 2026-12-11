@@ -1,3 +1,4 @@
+using Meitou.Data;
 using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Bodies;
@@ -1052,7 +1053,7 @@ public sealed partial class World : IDisposable
     /// <summary>
     /// Game seconds per game hour (docs/game/game-loop.md "The clock", Verified; the engine's <c>GameClock</c> has the same).
     /// </summary>
-    public const double SecondsPerGameHour = 1200.0 / 11;
+    public const double SecondsPerGameHour = GameTime.SecondsPerHour;
     /// <summary>
     /// The game hours (day x 24 + time of day): the AI's hour windows read it. It advances by one tick of game time each tick; a host with a clock
     /// sets it from the clock before each tick (the clock can be set). An input like the commands, so not part of the state hash.

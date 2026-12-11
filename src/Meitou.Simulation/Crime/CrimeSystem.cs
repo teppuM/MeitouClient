@@ -1,4 +1,5 @@
 using System.Numerics;
+using Meitou.Data;
 using Meitou.Data.Gameplay;
 using Meitou.Simulation.Aggro;
 using Meitou.Simulation.Ai;
@@ -392,7 +393,7 @@ public sealed partial class CrimeSystem(FactionRelations relations, CrimeSetting
     {
         var table = world.Characters;
         var next = table.Next;
-        double hoursPerTick = world.TickSeconds * 11.0 / 1200.0;
+        double hoursPerTick = GameTime.HoursIn(world.TickSeconds);
         for (int s = 0; s < table.HighWater; s++)
         {
             if (!next[s].Alive || !world.Turn(s, every) || table.Cold(s) is not { } c) continue;   // its turn (the far cadence, World.Turn)
