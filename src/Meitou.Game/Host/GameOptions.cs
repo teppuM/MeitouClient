@@ -42,6 +42,11 @@ sealed class GameOptions
     public bool FreeBuildingMoves { get; set; }
 
     /// <summary>
+    /// Disables per-character equipment slot hiding on this server (<c>--no-slot-hiding</c>; <see cref="Simulation.ServerScaling.NoSlotHiding"/>).
+    /// </summary>
+    public bool NoSlotHiding { get; set; }
+
+    /// <summary>
     /// Human factions harm each other only at a war both declared (<c>--mutual-war</c>, with --listen; docs/simulation.md "Mutual war").
     /// </summary>
     public bool MutualWar { get; set; }
@@ -541,6 +546,7 @@ sealed class GameOptions
           --no-camera-leash          Let clients' cameras leave their squads (by default only admins' may).
           --force-camera-leash       Keep each client camera but an admin's near its own squads (the default).
           --free-building-moves      with --server: clients may move buildings with the build gizmo past half their size, as their setting says
+          --no-slot-hiding           with --server: disable per-character equipment slot hiding so all worn gear renders normally
           --no-player-shops          disable multiplayer shop counters
           --mutual-war               with --listen: a war needs both factions to declare it; factions not at war cannot attack or rob each other
           --learn-in-place           Blueprints and maps are read where they lie, for the reader's faction, and never move (docs/game/loot-recovery.md).
@@ -836,6 +842,9 @@ sealed class GameOptions
             case "--free-building-moves":
                 g.FreeBuildingMoves = true;
                 break;
+            case "--no-slot-hiding":
+                g.NoSlotHiding = true;
+                break;
             case "--no-player-shops":
                 g.NoPlayerShops = true;
                 break;
@@ -1068,6 +1077,7 @@ sealed class GameOptions
             OfflineCagesOpen = OfflineCagesOpen,
             ForceCameraLeash = ForceCameraLeash,
             LimitBuildingMoves = !FreeBuildingMoves && !StopWithHost,
+            NoSlotHiding = NoSlotHiding,
             LearnInPlace = LearnInPlace,
             VendorRespawn = VendorRespawn,
             DailyRestock = DailyRestock,

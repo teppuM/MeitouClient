@@ -1276,12 +1276,13 @@ public sealed partial class PopulationSystem
         // A save's platoon: its saved characters (their records read on the build thread, like a new squad's looks).
         if (p.Saved is { } saved && world.Saved is { } context)
         {
+            bool noSlotHiding = world.Settings.Server?.NoSlotHiding == true;
             if (_work is null)
-                FinishRoamer(world, new BuiltRoamer(id, null, Saving.SavedCharacters.Prepare(saved, _data, context.Appearances, context)));
+                FinishRoamer(world, new BuiltRoamer(id, null, Saving.SavedCharacters.Prepare(saved, _data, context.Appearances, context, noSlotHiding)));
             else
             {
                 _work.Add(() => _builtRoamers.Enqueue(new BuiltRoamer(id, null,
-                    Saving.SavedCharacters.Prepare(saved, _data, context.Appearances, context))));
+                    Saving.SavedCharacters.Prepare(saved, _data, context.Appearances, context, noSlotHiding))));
             }
 
             return;

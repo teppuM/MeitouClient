@@ -504,7 +504,7 @@ internal static class SavedCharacters
     /// Reads a character's race, stats, medical state, items and look. Null (with a note) when the game data lacks its record.
     /// </summary>
     public static SavedParts? Read(SaveCharacter sc, string platoonName, PopulationData data, IAppearanceSource? appearances,
-        Dictionary<string, RaceData?> races, Dictionary<string, BodyPartTemplate?> parts, Action<string>? note)
+        Dictionary<string, RaceData?> races, Dictionary<string, BodyPartTemplate?> parts, Action<string>? note, bool noSlotHiding = false)
     {
         if (RecordOf(sc, platoonName, data.Db, note) is not { } record) return null;
 
@@ -531,7 +531,7 @@ internal static class SavedCharacters
 
         // The shave the character will have (SlaveSave.Read): the saved one, else the record's when it has no state record.
         bool? shaved = sc.GameState is { } state ? state.Bools.GetValueOrDefault(SlaveSave.ShavedKey) : null;
-        var hiddenSlots = SavedKit.ReadHiddenSlots(sc.GameState);
+        var hiddenSlots = noSlotHiding ? null : SavedKit.ReadHiddenSlots(sc.GameState);
 
         if (sc.Inventory is not null && appearances is { } source
             && SavedKit.LoadoutOf(sc.Appearance, savedItems, data.Db, serial, null, hiddenSlots) is { } kit)
@@ -684,7 +684,8 @@ internal static class SavedCharacters
         FormerVendorSave.Read(sc.GameState, cold);
         FormerUniqueSave.Read(sc.GameState, cold);
         SlaveSave.Read(sc.GameState, cold, data);
-        cold.SetHiddenSlots(SavedKit.ReadHiddenSlots(sc.GameState));
+        if (world.Settings.Server?.NoSlotHiding != true)
+            cold.SetHiddenSlots(SavedKit.ReadHiddenSlots(sc.GameState));
         context.ApplyClanSlave(sc, cold);
 
         // Without a state record the shave is the CHARACTER's own, as a new character's (CharacterAssembly.Attach).
@@ -829,7 +830,7 @@ internal static class SavedCharacters
     /// out).
     /// </summary>
     public static List<(SavedMember Member, SavedParts Parts)> Prepare(SavedPlatoon sp, PopulationData data, IAppearanceSource? appearances,
-        SavedPopulation context)
+        SavedPopulation context, bool noSlotHiding = false)
     {
         var races = new Dictionary<string, RaceData?>(StringComparer.Ordinal);
         var parts = new Dictionary<string, BodyPartTemplate?>(StringComparer.Ordinal);
@@ -841,7 +842,7 @@ internal static class SavedCharacters
             // again as a corpse
             if (m.Gone) continue;
 
-            var p = m.Position is null ? Read(m.Source, sp.Name, data, appearances, races, parts, context.Log) : Again(m, data, races);
+            var p = m.Position is null ? Read(m.Source, sp.Name, data, appearances, races, parts, context.Log, noSlotHiding) : Again(m, data, races);
             if (p is null) continue;
 
             list.Add((m, p));

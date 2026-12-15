@@ -271,7 +271,8 @@ public static class CharacterEditing
 
         // The look: the new record wearing what the character wears now.
         var worn = cold.Inventory is { } inventory ? SavedKit.FromInventory(inventory) : [];
-        var kit = SavedKit.LoadoutOf(record, worn, data.Db, look.Loadout?.Seed ?? 0, null, cold.HiddenSlots);
+        var hiddenSlots = world.Settings.Server?.NoSlotHiding == true ? null : cold.HiddenSlots;
+        var kit = SavedKit.LoadoutOf(record, worn, data.Db, look.Loadout?.Seed ?? 0, null, hiddenSlots);
 
         // Stumps and prosthetics stay on the edited look.
         if (kit is not null) SavedKit.SetLimbs(kit, cold.Medical, data.Db);

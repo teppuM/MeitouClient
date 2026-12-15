@@ -736,7 +736,8 @@ public static class SaveLoader
         var firstAlive = CharacterId.None;
         foreach (var sc in platoon.Characters)
         {
-            if (SavedCharacters.Read(sc, platoon.Name, data, options.Appearances, races, parts, loaded.Notes.Add) is not { } p)
+            if (SavedCharacters.Read(sc, platoon.Name, data, options.Appearances, races, parts, loaded.Notes.Add,
+                    noSlotHiding: world.Settings.Server?.NoSlotHiding == true) is not { } p)
                 continue;
 
             // A member dead in the save lies where it fell with what it carried, its corpse clock going on (CorpseSave): the original makes every

@@ -41,6 +41,7 @@ Parsed in `src/Meitou.Game/Host/GameOptions.cs` and `Program.cs`. Any flags not 
 | `--no-camera-leash` | | off | Let clients' cameras leave their own faction; without it only admins' may ([server rules](replication.md#server-rules)). |
 | `--force-camera-leash` | | on | Keep clients' cameras but admins' near their own faction regardless of local settings; turns a `--no-camera-leash` before it off. |
 | `--free-building-moves` | | off | With `--server`: each client's build gizmo follows its own *Limit building move distance* setting; without it a dedicated server holds every client's gizmo moves to half the building's size ([server rules](replication.md#server-rules)). |
+| `--no-slot-hiding` | | off | With `--server`: disables per-character equipment slot hiding so all worn gear renders normally and inventory visibility toggles are omitted ([server rules](replication.md#server-rules)). |
 | `--no-player-shops` | | off | Disable multiplayer counter purchases and orders. Faction barter remains available. |
 | `--mutual-war` | | off | With `--listen`: each world starts with [mutual war](simulation.md#mutual-war) on (a war needs both factions to declare it; factions not at war cannot attack or rob each other); the host menu can turn it off. |
 | `--pvp-zone` | `<names>` | `Bast` | With `--listen`: the biome groups (comma-separated names or string ids) of the [PvP zone](simulation.md#pvp-zone), where human factions attack and rob each other without a war and start none; `off`: no zone. |

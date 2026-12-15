@@ -320,6 +320,8 @@ sealed class InventoryLayout(PlayerInterface player)
     /// </summary>
     internal void AddSlotVisibilityToggles(List<UiControl> controls, CharacterSnapshot lead)
     {
+        if (player.Session.CurrentSnapshot.Rules.NoSlotHiding) return;
+
         float scale = player.UiScale;
         float pad = MathF.Round(2f * scale);
         int count = controls.Count;

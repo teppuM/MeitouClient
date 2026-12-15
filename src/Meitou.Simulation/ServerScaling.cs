@@ -36,6 +36,12 @@ public sealed record ServerScaling
     public bool LimitBuildingMoves { get; init; }
 
     /// <summary>
+    /// Disables per-character equipment slot hiding (<c>--no-slot-hiding</c>; docs/replication.md "Server rules"): every character's equipped gear is
+    /// drawn as worn, <see cref="Items.SetSlotHidden"/> commands are ignored and the inventory's slot-hiding toggles are omitted.
+    /// </summary>
+    public bool NoSlotHiding { get; init; }
+
+    /// <summary>
     /// Blueprints and map items are read in place for the reader's faction and never move (docs/game/loot-recovery.md "Learn in place").
     /// </summary>
     public bool LearnInPlace { get; init; }

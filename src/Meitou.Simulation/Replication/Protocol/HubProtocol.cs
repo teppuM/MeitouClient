@@ -486,7 +486,8 @@ public static class HubProtocol
     /// Version 42: the floor of a shop sign's spot (<see cref="Trading.ShopSignSpot.Floor"/>).
     /// Version 43: the building move limit in the world rules (<see cref="Meitou.Simulation.Session.WorldRules.LimitBuildingMoves"/>).
     /// Version 44: a cooperative joiner's own creation squad (<see cref="Player.SeatView.CreationMembers"/>).
-    /// Version 45: per-character hidden equipment slots (<see cref="CharacterSnapshot.HiddenSlots"/>, <see cref="Items.SetSlotHidden"/>).
+    /// Version 45: per-character hidden equipment slots (<see cref="CharacterSnapshot.HiddenSlots"/>, <see cref="Items.SetSlotHidden"/>,
+    /// <see cref="Meitou.Simulation.Session.WorldRules.NoSlotHiding"/>).
     /// </summary>
     public const int Version = 45;
 

@@ -410,7 +410,8 @@ public sealed class PlayerSystem(PopulationData? data = null) : ITickSystem, ITa
                 }
                 break;
             case Items.SetSlotHidden toggle:
-                if (table.TryResolveNext(toggle.Character, out int targetSlot)
+                if (world.Settings.Server?.NoSlotHiding != true
+                    && table.TryResolveNext(toggle.Character, out int targetSlot)
                     && table.Cold(targetSlot) is { IsPlayer: true } target
                     && seat.Faction.Includes(target)
                     && Items.InventoryCommands.IsHideableSlot(toggle.Section))

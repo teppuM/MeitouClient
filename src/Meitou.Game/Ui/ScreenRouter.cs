@@ -83,7 +83,8 @@ sealed class ScreenRouter(PlayerInterface player)
                 bool bag = InventoryWindows.ScreenKind(e.Screen) == "bag";
                 player.Say(new Simulation.Items.ArrangeInventory(lead.Id, bag) { Tick = player.Session.CommandTick });
             }
-            else if (InventoryWindows.ScreenKind(e.Screen) == "inventory"
+            else if (!player.Session.CurrentSnapshot.Rules.NoSlotHiding
+                && InventoryWindows.ScreenKind(e.Screen) == "inventory"
                 && e.Action.StartsWith(InventoryLayout.SlotToggleActionPrefix, StringComparison.Ordinal)
                 && player.InventoryWindows.WindowCharacter(e.Screen) is { } visOwner
                 && player.IsViewers(visOwner))

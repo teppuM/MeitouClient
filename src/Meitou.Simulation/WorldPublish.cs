@@ -1027,7 +1027,8 @@ public sealed partial class World
         FillSeatOrders(s, i, in v, in seen, in f);
         FillSeatDetailLines(s, i, in v, in seen, in f);
         s.ClosedSlots = v.Cold is null || !(seen.Detailed || seen.Windowed) ? [] : ClosedSlotsOf(v.Cold);
-        s.HiddenSlots = v.Cold is { HiddenSlotsSorted.Length: > 0, IsPlayer: true }
+        s.HiddenSlots = Settings.Server?.NoSlotHiding != true
+            && v.Cold is { HiddenSlotsSorted.Length: > 0, IsPlayer: true }
             && (seen.Detailed || seen.Windowed)
             && (viewerFaction < 0 || v.Cold.Faction == viewerFaction)
             ? v.Cold.HiddenSlotsSorted
